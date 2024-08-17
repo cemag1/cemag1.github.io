@@ -1,0 +1,135 @@
+body {
+    font-family:monospace;
+    font-size: 15px;
+    width: 1000px;
+    margin: 20px auto; /* Center align the content horizontally */
+    background-color: rgb(0, 2, 35);
+    color: whitesmoke;
+}
+
+header {
+    padding: 10px;
+    text-align: left;
+    color: whitesmoke;
+    height: 80px;
+}
+
+h1 {
+    margin: 0;
+    font-style: normal;
+    padding-top: 0;
+    font-size: 30px;
+}
+
+h2 {
+    margin-top: 0;
+    font-style: normal;
+    padding-top: 0;
+}
+
+header nav {
+    display: inline-block;
+    margin-left: 20px;
+}
+
+header nav a {
+    margin: 0 10px;
+    text-decoration: none;
+    color: whitesmoke;
+    font-size: 16px;
+}
+
+footer {
+    height: 30px;
+    margin-left: 10px;
+}
+
+section {
+    padding: 20px;
+    margin: 10px;
+    background-color: whitesmoke;
+    color: black;
+    margin-bottom: 20px;
+}
+
+.section-wrapper {
+    max-width: 800px;
+    margin: 0 auto; /* Center the section horizontally */
+    text-align: justify;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    padding: 0;
+    pointer-events: none;
+    border: 1px solid violet;
+
+}
+
+.small {
+    font-size: 12px;
+    line-height: 110%;
+    padding: 0;
+    margin: 0;
+}
+
+#about_me {
+    display: grid;
+    grid-template-columns: 0.25fr 1fr;
+    grid-gap: 10px;
+    padding: 10px;
+}
+
+#about_me h2 {
+    grid-column: 1 / span 2;
+}
+
+.center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.container {
+    display: flex;
+    margin-bottom: 10px;
+    overflow: hidden; /* Ensures that the container doesn't grow in height */
+    height: 100%; /* Ensure container height remains consistent */
+}
+
+.column1 {
+    margin: 1px;
+    width: 40%; /* Set width to 40% */
+}
+
+.column2 {
+    width: 60%; /* Set width to 60% */
+    padding-left: 20px;
+    margin: 2px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    height: 100%; /* Ensure it fills the container's height */
+}
+
+.text-content {
+    overflow: hidden; /* Hide overflow content */
+    text-overflow: ellipsis; /* Add ellipsis when text overflows */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 11; /* Limit the number of lines to show */
+    line-clamp: 11; /* Non-prefixed version for modern browsers */
+    height: auto; /* Adjust height to fit the available space */
+    flex-grow: 1; /* Allow this section to take up remaining space */
+}
+
+.links {
+    margin-top: 10px;
+    flex-shrink: 0; /* Prevent this section from shrinking */
+}
+
+
+

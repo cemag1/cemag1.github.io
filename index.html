@@ -1,254 +1,131 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Christos Margadji</title>
-  <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
-  <style>
-
-    body {
-      font-family: "Playfair Display", serif;
-      width: 1000px;
-      margin: 0 auto; /* Center align the content horizontally */
-      background-color: black;
-    }
-
-    /* Add CSS styles for the banner */
-    #header {
-      background-color: black;
-      padding: 10px;
-      text-align: left;
-      color: whitesmoke;
-      height: 80px;
-      font-family: "Playfair Display", serif;
-      font-optical-sizing: auto;
-      font-weight: 400;
-      font-style: normal;
-    }
-
-    
-    #footer {
-      background-color: black;
-      padding: 10px;
-      text-align: center;
-      color: whitesmoke;
-      height: 30px;
-    }
-
-    #header h1 {
-      margin: 0;
-    }
-    
-    #header a {
-      margin: 0 10px;
-      text-decoration: none;
-      color: whitesmoke;
-      font-size: 16px;
-    }
-    /* Add CSS styles for the sections */
-    section {
-      padding: px;
-      background-color: whitesmoke;
-    }
-
-    .section-wrapper {
-      max-width: 800px;
-      margin: 0 auto; /* Optional: Center the section horizontally */
-      text-align: justify;
-    }
-
-    img {
-      max-width: 100%;
-      height: auto;
-      padding:0x
-    }
-    
-    img.no-copy {
-      pointer-events: none;
-      padding: 0px;
-    }
-
-    section {
-      padding: 10px 10px; /* Adjust the padding as needed */
-    }
-
-    p.small {
-      font-size: 12px;
-      line-height: 110%;
-      padding: 0px;
-      margin: 0px;
-
-    }
-
-    #about_me {
-      display: grid;
-      grid-template-columns: 0.25fr 1fr; /* Two equal-width columns */
-      grid-gap: 10px; /* Adjust the gap between columns as needed */
-      padding: 10px;
-    }
-
-    #about_me h2 {
-      grid-column: 1 / span 2; /* Span the h2 across both columns */
-    }
-
-    .center {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-
-    }
-
-    .container {
-            display: flex;
-            border: 1px solid #12003c; /* Add a 2px solid black border */
-            margin-bottom: 5px;
-           }
-
-    .column1 {
-        margin: 1px;
-        flex: 1;
-        width: 30%; /* 1/5th of the width */
-    }
-
-    .column2 {
-        flex: 4;
-        width: 70%; /* 4/5ths of the width */
-        padding-left: 5px;
-        margin: 2px;
-    }
-
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christos Margadji</title>
+    <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="styles.css"> <!-- Link to external CSS -->
 </head>
 <body>
-  <div id="header" style="display: flex; align-items: center;">
-    <h1 style="margin-right: 10px;">Christos Margadji</h1>
-    <span style="margin: 0 10px;">|</span>
-    <a href="https://twitter.com/MargadjiC" target="_blank" style="margin-right: 10px;">[Twitter]</a>
-    <span style="margin: 0 10px;">|</span>
-    <a href="https://www.linkedin.com/in/christos-margadji/" target="_blank" style="margin-right: 10px;">[LinkedIn]</a>
-    <span style="margin: 0 10px;">|</span>
-    <a href="https://github.com/cemag1" target="_blank" style="margin-right: 10px;">[GitHub]</a>
-    <span style="margin: 0 10px;">|</span>
-    <a href="https://www.ifm.eng.cam.ac.uk/research/complex-additive-materials/" target="_blank">[CAM Group]</a>
-</div>
+    <main>
+        <section id="about_me">
+            <div>
+                <img src="assets/prof.JPEG" alt="Profile Picture" class="no-copy">
+            </div>
+            <div>
+                <h1>Christos Margadji</h1>
+                <br>                
+                PhD Researcher<br>
+                Computer-aided Manufacturing Group<br>
+                <br>
+                University of Cambridge Department of Engineering<br>
+                Institute for Manufacturing (IfM)<br>
+                <br>
+                cm2161(at)cam(dot)ac(dot)uk<br>
+                <nav>
+                    <a href="https://twitter.com/MargadjiC" target="_blank">[Twitter]</a>
+                    <a href="https://www.linkedin.com/in/christos-margadji/" target="_blank">[LinkedIn]</a>
+                    <a href="https://github.com/cemag1" target="_blank">[GitHub]</a>
+                    <a href="https://github.com/cemag1" target="_blank">[GitHub]</a>
+                    <a class="pdf-button" href="assets/CV_short.pdf" target="_blank"><u>[Download CV]</u></a>
+                </nav>
 
-    <!-- <section id="intro_fig">
-      <img src="main/small.png" alt="Description of the image" class="no-copy">
+            </div>
+        </section>
 
-    </section> -->
+        <section id="bio">
+            
+            <h2>Bio</h2>
 
-  <section id="about_me">
+            I am a PhD Researcher with the Computer-aided Manufacturing group at the University of Cambridge. Previously I did my MSc in Artificial Intelligence at Imperial College London and my BEng in Mechanical Engineering at University of Birmingham.
+            My research interest lies in applying AI for real world problems, in manufacturing, modelling and beyond.
+            <br>
+            <br>
+            I have friends in industry through a number of placements, including one with the Materials Science Division of Lawrence Livermore National Laboratory (LLNL) in California
+            and one with the Security Division of International Business Machines (IBM) in London.
+        </section>
 
-      <div>
-        <img src="assets/prof.JPEG" class="no-copy">
-      </div>
+        <section id="work">
+            <h2>Selected Projects</h2>
+            <div class="container">
+                <div class="column1">
+                    <img src="assets/p1.jpg" alt="Project 1">
+                </div>
+                <div class="column2">
+                    <div class="text-content">
+                        <strong>Iterative learning for efficient additive mass production</strong>,
+                        <em><u>Christos Margadji</u>, Douglas Brion, Sebastian Pattinson</em><br><br>
+                        Material extrusion could enable on-demand production of complex and personalized parts but is limited by low reliability, particularly in higher-volume production. Machine learning-based methods may enhance reliability, but are often themselves insufficiently reliable for use in production. Foundation artificial intelligence models have enabled significant improvements in performance across many tasks. Here, a vision-based control system is reported, coupling active learning and uncertainty awareness with a foundation model to continually learn to build a specific part better. The resulting framework is called Iterative Learning, as it improves performance by learning from its own errors during repeated build cycles of the same part. The iterative learning approach is shown to enable robust error detection and correction while being more space, time and computationally efficient compared to a naive fine-tuning approach. This provides a path showing how foundation models may be adapted to enhance reliability across a wider range of additive manufacturing processes.
+                    </div>
+                    <div class="links">
+                        [Code] [Article] [PDF]
+                    </div>
+                </div>
+            </div>
 
-      <div>
-          Hey! I am a PhD student at the Department of Engineering, University of Cambridge, working with the Computer-aided Manufacturing group. Previously I did my MSc in Artificial Intelligence at Imperial College London and my BEng in Mechanical Engineering at University of Birmingham.
-          My research interest lies in applying AI for real world problems, in manufacturing, modelling and others.
-          <br>
-          <br>
-          I have friends in industry through a number of placements, including one with the Materials Science Division of Lawrence Livermore National Laboratory in California
-          and one with the Security Division of IBM in London.
-          <br>
-          <br>
-          During my academic journey I had the honour to receive an EPSRC DTP Scolarship, an IMechE award, the Ellis, Linning and Sandifer prize and more.</i> 
-          <br>
-          <br>
-          You can find my full CV <a class="pdf-button" href="assets/CV_short.pdf" target="_blank"><u>here</u></a>.
+            <div class="container">
+                <div class="column1">
+                    <img src="assets/p2.jpg" alt="Project 1">
+                </div>
+                <div class="column2">
+                    <div class="text-content">
+                        <strong>Physics-informed neural networks in additive manufacturing</strong>,
+                        <em><u>Christos Margadji</u>, Andrew Davison, Paul Hooper</em><br><br>
+                        abstract
+                    </div>
+                    <div class="links">
+                        [Code] [PDF]
+                    </div>
+                </div>
+            </div>
 
-      </div>
-    </section>
+            <div class="container">
+                <div class="column1">
+                    <img src="assets/p3.jpg" alt="Project 1">
+                </div>
+                <div class="column2">
+                    <div class="text-content">
+                    <strong>Characterising nanoparticle emissions released during fused deposition modeling</strong>,
+                    <em><u>Christos Margadji</u>, Omid Doustdar, Jose Herreros, Athanasios Tsolakis</em> <br><br>
+                        abstract
+                    </div>
+                    <div class="links">
+                        [PDF]
+                    </div>
+                </div>
+            </div>
+        </section>
 
-  <section id="work">
-    <h2>Selected Projects</h2>
+    <footer>
+        &copy; 2023 Christos Margadji, <a href="https://cemag1.github.io" style="color: whitesmoke;">cemag1.github.io</a>
+    </footer>
 
-    <div class="container">
-      <div class="column1">
-        <img src="assets/p1.jpg" alt="" style="vertical-align: middle; display: block;">
-      </div>
-      <div class="column2">
-          <b>Iterative learning: enabling intelligent mass manufacturing with 3D printing</b>
-          <br>
-          <i>Christos Margadji, Douglas Brion, Sebastian Pattinson</i>
-          <br>
+    </main>
 
-        </div>
-    </div>
-
-    <div class="container">
-      <div class="column1">
-        <img src="assets/p2.jpg" alt="" style="vertical-align: middle; display: block;">
-      </div>
-      <div class="column2">
-        <b>Physics-informed neural networks in additive manufacturing</b>
-        <br>
-        <i>Christos Margadji, Andrew Davison, Paul Hooper</i>
-      </div>
-    </div>
-
-    <div class="container">
-      <div class="column1">
-        <img src="assets/p3.jpg" alt="" style="vertical-align: middle; display: block;">
-      </div>
-      <div class="column2">
-        <b>Characterising nanoparticle emissions released during fused deposition modeling</b>
-        <br>
-        <i>Christos Margadji, Omid Doustdar, Jose Herreros, Athanasios Tsolakis</i>
-      </div>
-    </div>
-
-    <!-- You can see a full list of my publications <a class="pdf-button" href="assets/cv2023.pdf" target="_blank"><u>here</u></a>. -->
-
-  </section> 
-     
-
-  <!--
-    <h3>(1/3) Foundation models for intelligent mass production in 3D printing</h3>
-      
+    <script>
+        // Function to generate a random RGB color
+        function getRandomColor() {
+            const r = Math.floor(Math.random() * 256);
+            const g = Math.floor(Math.random() * 256);
+            const b = Math.floor(Math.random() * 256);
+            return `rgb(${r}, ${g}, ${b})`;
+        }
     
-    <div class="section-wrapper">
+        // Generate a random color and store it
+        const randomColor = getRandomColor();
     
-      <a><b>Supervisor:</b> <a href="https://www.sebastianpattinson.com/" target="_blank">[Dr. Sebastian Pattinson]</a>
-
-      <div class="center">
-      <p class="small"><br><img src="il_paper/Teaser-01.png" class="no-copy" width="800px"><br><b><i>Figure 3:</b> </i></p>
-      </div>
-    </div>
-
-
-<h3>(2/3) Physics-informed neural networks for modeling the laser-matter interraction of the L-PBF process.</h3>
-  <div class="section-wrapper">
-    <a><b>Supervisors: </b><a href="https://www.doc.ic.ac.uk/~ajd/" target="_blank">[Pr. Andrew Davison]</a>, <a href="https://www.imperial.ac.uk/people/paul.hooper" target="_blank">[Dr. Paul Hooper]</a></a>
-    </a>
-  </div>
-
-<div class="center">
-  <p class="small"><br><img src="pinn_paper/problem_form-01.png" class="no-copy" width="800px"><br><b><i>Figure 4:</b> </i></p>
-</div>
-
-</div>
-
-
-    <h3>(3/3) Characterising the nanoparticle emissions released during FDM printing.</h3>
-    <div class="section-wrapper">
-    <a><b>Supervisor:</b> <a href="https://www.birmingham.ac.uk/staff/profiles/mechanical/herreros-jose.aspx" target="_blank">[Dr. Herreros]</a></a>
+        // Set the body's background color to the random color
+        document.body.style.backgroundColor = randomColor;
     
-</div>
-
- -->
-
-<section id="contact">
-  <h2>Contact</h2>
-  You can reach me at cm2161(at)cam(dot)ac(dot)uk. Always down for collaborations!
-</section>
-
-</section>
-<div id="footer">
-    
-  <a >&copy; 2023 Christos Margadji, www.cemag1.github.io</a>
-
-</div>
+        // Apply the same color to the border of all images
+        window.onload = function() {
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                img.style.border = `2px solid ${randomColor}`;
+            });
+        };
+    </script>
 
 </body>
 </html>
