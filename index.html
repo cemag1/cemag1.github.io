@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="styles.css"> <!-- Link to external CSS -->
 </head>
 <body>
+    <canvas id="backgroundCanvas"></canvas>
     <main>
         <section id="about_me">
             <div>
@@ -30,18 +31,14 @@
                     [<a href="https://github.com/cemag1" target="_blank">GitHub</a>]
                     [<a href="assets/CV_short.pdf" target="_blank"><u>Download CV</u></a>]
                 </nav>
-
             </div>
         </section>
 
         <section id="bio">
-            
             <h2>Bio</h2>
-
             I am a PhD Researcher with the Computer-aided Manufacturing group at the University of Cambridge. I hold an MSc in Artificial Intelligence from Imperial College London and a BEng in Mechanical Engineering from University of Birmingham.
             My research interest lies in applying <u>artificial intelligence for real world problems</u>, in manufacturing, modelling and beyond.
-            <br>
-            <br>
+            <br><br>
             I have friends in industry through a number of placements, including one with the Materials Science Division of Lawrence Livermore National Laboratory (LLNL) in California, USA
             and one with the Security Division of International Business Machines (IBM) in London, UK.
         </section>
@@ -66,7 +63,7 @@
 
             <div class="container">
                 <div class="column1">
-                    <img src="assets/p2.jpg" alt="Project 1">
+                    <img src="assets/p2.jpg" alt="Project 2">
                 </div>
                 <div class="column2">
                     <div class="text-content">
@@ -82,7 +79,7 @@
 
             <div class="container">
                 <div class="column1">
-                    <img src="assets/p3.jpg" alt="Project 1">
+                    <img src="assets/p3.jpg" alt="Project 3">
                 </div>
                 <div class="column2">
                     <div class="text-content">
@@ -111,18 +108,53 @@
             const b = Math.floor(Math.random() * 256);
             return `rgba(${r}, ${g}, ${b}, 0.5)`;
         }
-    
-        // Generate a random color and store it
-        const randomColor = getRandomColor();
-    
-        // Set the body's background color to the random color
-        document.body.style.backgroundColor = randomColor;
-    
-        // Apply the same color to the border of all images
+
+        // Initialize canvas
+        const canvas = document.getElementById('backgroundCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Fill the canvas with a random color
+        const backgroundColor = getRandomColor();
+        document.body.style.backgroundColor = backgroundColor;
+
+        ctx.fillStyle = `rgba(0, 0, 0, 0)`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Variables for drawing
+        let drawing = true ;
+        let lastX, lastY;
+
+        // Draw on the canvas
+        canvas.addEventListener('mousemove', (e) => {
+            if (drawing) {
+                const x = e.clientX;
+                const y = e.clientY;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(x, y);
+                ctx.strokeStyle = 'black'; // Set the drawing color
+                ctx.lineWidth = 5; // Set the line width
+                ctx.stroke();
+                lastX = x;
+                lastY = y;
+            }
+        });
+
+        // Adjust canvas size on window resize
+        window.onresize = function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            ctx.fillStyle = `rgba(0, 0, 0, 0)`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        };
         window.onload = function() {
-            const images = document.querySelectorAll('img');
+        const images = document.querySelectorAll('img');
             images.forEach(img => {
-                img.style.border = `2px solid ${randomColor}`;
+                img.style.border = `2px solid ${backgroundColor}`;
             });
         };
     </script>
