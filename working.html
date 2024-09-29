@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .text-container {
+            width: 600px;
+            height: auto;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: inline-block;
+        }
+
+        .buttons {
+            display: inline-block;
+            height: auto;
+            margin-left: 5px;
+        }
+
+        .buttons a {
+            text-decoration: underline;
+            margin-right: 10px;
+            color: blue;
+        }
+    </style>
+</head>
+<body>
+
+<div class="text-container">
+    This is a long text that will overflow and needs to be truncated. You will see the '...' at the end when the content exceeds the width limit. You can add more text here to test how it behaves.
+</div>
+
+<div class="buttons">
+    [<a href="assets/papers/Iterative_learning_for_efficient_additive_mass_production.pdf" target="_blank"><u>PDF</u></a>]
+    [<a href="https://www.sciencedirect.com/science/article/pii/S2214860424003178" target="_blank"><u>Article</u></a>]
+    [<a href="https://github.com/example/code-repo" target="_blank"><u>Code</u></a>]
+</div>
+
+</body>
+</html>

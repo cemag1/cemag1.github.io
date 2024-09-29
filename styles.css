@@ -19,7 +19,7 @@ header {
     padding: 10px;
     text-align: left;
     color: whitesmoke;
-    height: 80px;
+    height: 60px;
 }
 
 h1 {
@@ -29,11 +29,17 @@ h1 {
     font-size: 30px;
 }
 
+.rhc a {
+    text-decoration: none; /* Removes underline from links in the header */
+    color: blue; /* Ensures links are visible on your header background */
+}
+
 #bio {
     line-height: 1.5; /* Sets the spacing to 1.5 */
 }
 #bio a {
     color: black; /* Makes the links black */
+    text-decoration: underline; /* Adds underline to links */
 }
 
 h2 {
@@ -42,17 +48,6 @@ h2 {
     padding-top: 0;
 }
 
-header nav {
-    display: inline-block;
-    margin-left: 20px;
-}
-
-header nav a {
-    margin: 0 10px;
-    text-decoration: none;
-    color: whitesmoke;
-    font-size: 16px;
-}
 
 footer {
     height: 30px;
@@ -92,7 +87,7 @@ img {
 
 #about_me {
     display: grid;
-    grid-template-columns: 0.25fr 1fr;
+    grid-template-columns: 0.22fr 1fr;
     grid-gap: 10px;
     padding: 10px;
 }
@@ -122,11 +117,11 @@ img {
 
 .column1 {
     margin: 1px;
-    width: 40%; /* Set width to 40% */
+    width: 25%; /* Set width to 40% */
 }
 
 .column2 {
-    width: 60%; /* Set width to 60% */
+    width: 75%; /* Set width to 60% */
     padding-left: 20px;
     margin: 2px;
     display: flex;
@@ -141,16 +136,17 @@ img {
     text-overflow: ellipsis; /* Add ellipsis when text overflows */
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 11; /* Limit the number of lines to show */
-    line-clamp: 11; /* Non-prefixed version for modern browsers */
+    -webkit-line-clamp: 8; /* Limit the number of lines to show */
+    line-clamp: 8; /* Non-prefixed version for modern browsers */
     height: auto; /* Adjust height to fit the available space */
     flex-grow: 1; /* Allow this section to take up remaining space */
 }
 
 .links {
-    margin-top: 10px;
-    flex-shrink: 0; /* Prevent this section from shrinking */
+    flex-shrink: 0;
 }
 
-
-
+.links a{
+    text-decoration: none; /* Removes underline from links in the header */
+    color: blue; /* Ensures links are visible on your header background */
+}
