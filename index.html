@@ -55,12 +55,34 @@
            
             <div class="container">
                 <div class="column1">
-                    <img src="assets/NIR.gif" alt="Project 0">
+                    <img src="assets/hig.png" alt="Project 0">
                 </div>
                 <div class="column2">
                     <div class="text-content">
-                        <strong>4D Neural Functions optimise 3D Printing</strong>, 2024, 
+                        <strong>Graph-Conditioned Diffusion for Image Synthesis</strong>, 2025, 
+                        <br><em>Rupert Menneer, <u>Christos Margadji</u>, Sebastian W. Pattinson</em><br>
+                        <div class="links">
+                            <a href="https://arxiv.org/abs/2502.01309">[ArXiv]</a>
+                        </div>
+                        <div class="links">
+                        </div>
+                        We introduce a novel method for conditioning diffusion-based image synthesis models with heterogeneous graph data. Existing approaches typically incorporate conditioning variables directly into model architectures, either through cross-attention layers that attend to text latents or image concatenation that spatially restrict generation. However, these methods struggle to handle complex scenarios involving diverse, relational conditioning variables, which are more naturally represented as unstructured graphs. This paper presents Heterogeneous Image Graphs (HIG), a novel representation that models conditioning variables and target images as two interconnected graphs, enabling efficient handling of variable-length conditioning inputs and their relationships. We also propose a magnitude-preserving GNN that integrates the HIG into the existing EDM2 diffusion model using a ControlNet approach. Our approach improves upon the SOTA on a variety of conditioning inputs for the COCO-stuff and Visual Genome datasets, and showcases the ability to condition on graph attributes and relationships represented by edges in the HIG.
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="column1">
+                    <img src="assets/NIR.gif" alt="Project 1">
+                </div>
+                <div class="column2">
+                    <div class="text-content">
+                        <strong>Regularized interpolation in 4D neural fields enables optimization of 3D printed geometries</strong>, 2025, 
                         <br><em><u>Christos Margadji</u>, Andi Kuswoyo, Sebastian Pattinson.</em><br>
+                        <div class="links">
+                            <a href="https://arxiv.org/abs/2502.01517">[ArXiv]</a> <a href="" target="https://github.com/cam-cambridge/4D-neural-fields-optimise-3D-printing">[Code]</a>
+                        </div>
                         <div class="links">
                         </div>
                         Neural implicit representations (NIRs) excel at encoding various types of modalities by linking coordinates to signal values, allowing the modelling of diverse dynamic phenomena and complex, high-dimensional data. While proficient at generalizing to resolutions beyond those of the training data, NIRs exhibit unstable interpolation capabilities when supervision is sparse. To address this challenge we introduce Gradient-Driven Interpolation Regularisation (GDIR) which involves computing and minimizing the partial derivative of the NIR's output with respect to sparse coordinates, thereby enabling smooth interpolation between them. Furthermore, we demonstrate that NIRs can be parameterized with manufacturing process parameters to represent the volumetric data of 3D printed parts, allowing reconstruction at previously unseen parameters. Finally, we show that models trained with GDIR can be employed for data-driven optimization to maximize the geometric fidelity between the printed artifact and its computational model. This work contributes to enhancing the robustness and applicability of NIRs in practical domains such as manufacturing.
@@ -71,7 +93,7 @@
 
             <div class="container">
                 <div class="column1">
-                    <img src="assets/p1.jpg" alt="Project 1">
+                    <img src="assets/p1.jpg" alt="Project 2">
                 </div>
                 <div class="column2">
                     <div class="text-content">
@@ -88,7 +110,7 @@
 
             <div class="container">
                 <div class="column1">
-                    <img src="assets/p2.jpg" alt="Project 2">
+                    <img src="assets/p2.jpg" alt="Project 3">
                 </div>
                 <div class="column2">
                     <div class="text-content">
@@ -105,7 +127,7 @@
 
             <div class="container">
                 <div class="column1">
-                    <img src="assets/p3.jpg" alt="Project 3">
+                    <img src="assets/p3.jpg" alt="Project 4">
                 </div>
                 <div class="column2">
                     <div class="text-content">
