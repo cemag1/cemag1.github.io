@@ -164,7 +164,13 @@ export function mountTooth(canvas) {
     // keep the whole tooth in view on tall, narrow screens
     camera.position.z = camera.aspect < 0.75 ? 9.6 / Math.max(camera.aspect / 0.75, 0.62) : 9.6;
     camera.updateProjectionMatrix();
+    // Where the root tips sit, as a fraction of the canvas height, for the page's scroll
+    // timing (the tooth should leave the screen together with the text below it).
+    const tip = new THREE.Vector3(0, mesh.geometry.boundingBox.min.y, 0).project(camera);
+    canvas.dataset.bottom = ((1 - tip.y) / 2).toFixed(4);
+    canvas.dispatchEvent(new Event('toothresize'));
   }
+  mesh.geometry.computeBoundingBox();
   new ResizeObserver(resize).observe(canvas); resize();
 
   pivot.rotation.set(REST.x, REST.y, 0);

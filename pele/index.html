@@ -39,12 +39,15 @@ header a + a { color: #888; transition: color .2s; }
 header a + a:hover { color: #111; }
 
 /* hero: the tooth alone */
-.hero { position: relative; height: 100svh; min-height: 520px; display: grid; place-items: center; overflow: hidden; }
-#tooth { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; }
+.hero { height: 100svh; }
+/* The tooth sits behind the page and scrolls up more slowly than it (see the script below). */
+#tooth { position: fixed; inset: 0; width: 100%; height: 100svh; opacity: 0; transition: opacity 1s ease; will-change: transform; }
 #tooth.ready { opacity: 1; }
 
 /* one statement, in two tones */
-.statement { padding: 18vh 32px 22vh; text-align: center; }
+/* Enough room below the text for it to scroll fully off before the page ends, so it and
+   the tooth can leave together; --foot (the footer's height) is set by the script below. */
+.statement { position: relative; padding: 18vh 32px max(22vh, calc(100svh - var(--foot, 0px))); text-align: center; }
 .statement h1 {
   margin: 0 auto; max-width: 1100px;
   font-size: clamp(44px, 7.2vw, 104px); font-weight: 300; letter-spacing: -.06em; line-height: .9; text-wrap: balance;
@@ -53,7 +56,7 @@ header a + a:hover { color: #111; }
 .statement p { margin: 48px auto 0; max-width: 430px; color: #555; font-size: 17px; letter-spacing: -.015em; }
 
 /* footer: a pale panel of small columns */
-footer { margin: 0 32px 32px; padding: 56px 48px 64px; background: #f3f3f3; border-radius: 2px; }
+footer { position: relative; margin: 0 32px 32px; padding: 56px 48px 64px; background: #f3f3f3; border-radius: 2px; }
 .cols { display: grid; grid-template-columns: repeat(4, 1fr); }
 .cols > div { padding: 0 24px; border-left: 1px solid rgba(0,0,0,.08); }
 .cols > div:first-child { border-left: 0; padding-left: 0; }
@@ -94,6 +97,30 @@ footer { margin: 0 32px 32px; padding: 56px 48px 64px; background: #f3f3f3; bord
   </div>
 </footer>
 
+<script>
+/* Slower scroll for the tooth, timed so that its root tips and the last line of the text
+   below it reach the top of the screen together. Moving at (1 − k) of the scroll speed, the
+   tooth's tips (at `tip` px down the screen) leave when scrollY = tip / (1 − k); the text
+   leaves when scrollY = its bottom on the page; setting the two equal gives k. */
+(() => {
+  const tooth = document.getElementById('tooth'), text = document.querySelector('.statement p'), foot = document.querySelector('footer');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let speed = 1;
+  const move = () => { tooth.style.transform = `translate3d(0, ${-speed * scrollY}px, 0)`; };
+  const measure = () => {
+    document.documentElement.style.setProperty('--foot', foot.offsetHeight + parseFloat(getComputedStyle(foot).marginBottom) + 'px');
+    const tip = tooth.clientHeight * (parseFloat(tooth.dataset.bottom) || 0.78);
+    const textEnd = text.getBoundingClientRect().bottom + scrollY;
+    speed = Math.min(1, tip / textEnd);
+    move();
+  };
+  addEventListener('scroll', move, { passive: true });
+  addEventListener('resize', measure);
+  tooth.addEventListener('toothresize', measure);
+  document.fonts.ready.then(measure);
+  measure();
+})();
+</script>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 <script type="module">
 import { mountTooth } from './tooth.js';
