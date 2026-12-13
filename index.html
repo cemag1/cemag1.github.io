@@ -1060,11 +1060,26 @@ async function openMaps(focus) {
     const s = cam.s / 2;
     return { cx: cam.cx + x * cam.s - x * s, cy: cam.cy + y * cam.s - y * s, s };
   })(), 300));
+  /* A mouse wheel zooms; a trackpad's two-finger scroll pans, as in Apple Maps. On a Mac a slow
+     wheel notch arrives as a small pixel delta (about 4px), which looks like a trackpad by size
+     alone, so the legacy wheelDeltaY tells them apart: whole notches of 120 for a wheel, and
+     exactly -3 × deltaY for a trackpad (Chrome and Safari). Firefox sends wheel notches as lines. */
+  const isMouseWheel = e => {
+    if (e.deltaMode !== 0) return true;
+    if (e.deltaX !== 0) return false;
+    const wd = e.wheelDeltaY;
+    if (wd) return Math.abs(wd + 3 * e.deltaY) > 3;
+    return Math.abs(e.deltaY) >= 50;
+  };
   view.addEventListener('wheel', e => {
     e.preventDefault(); tip.hidden = true;
-    const pinch = e.ctrlKey, mouseWheel = !pinch && e.deltaX === 0 && (e.deltaMode === 1 || Math.abs(e.deltaY) >= 50);
-    if (pinch || mouseWheel) return zoomAt(Math.exp(-e.deltaY * (pinch ? .01 : .0025) * (e.deltaMode === 1 ? 33 : 1)), e.clientX, e.clientY);
-    anim++; cam.cx += e.deltaX * cam.s; cam.cy += e.deltaY * cam.s; draw();   // two-finger scroll pans, as in Apple Maps
+    if (e.ctrlKey) return zoomAt(Math.exp(-e.deltaY * .01), e.clientX, e.clientY);   // pinch
+    if (isMouseWheel(e)) {
+      // One notch (wheelDeltaY 120, 3 lines or 100px) zooms by about 1.3×, however the browser reports it.
+      const px = e.wheelDeltaY ? -e.wheelDeltaY : e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1);
+      return zoomAt(Math.exp(-Math.max(-400, Math.min(400, px)) * .0025), e.clientX, e.clientY);
+    }
+    anim++; cam.cx += e.deltaX * cam.s; cam.cy += e.deltaY * cam.s; draw();
   }, { passive: false });
   new ResizeObserver(() => draw()).observe(view);
 

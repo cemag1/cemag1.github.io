@@ -76,6 +76,8 @@ const MacOSDock: React.FC<MacOSDockProps> = ({
   const [config, setConfig] = useState(getResponsiveConfig);
   const { baseIconSize, maxScale, effectWidth } = config;
   const minScale = 1.0;
+  // Index of the icon under the pointer, for the macOS-style name label above it.
+  const [hovered, setHovered] = useState<number | null>(null);
   const baseSpacing = Math.max(4, baseIconSize * 0.08);
 
   // Update config on window resize
@@ -276,8 +278,10 @@ const MacOSDock: React.FC<MacOSDockProps> = ({
               key={app.id}
               ref={(el) => { iconRefs.current[index] = el; }}
               className="absolute cursor-pointer flex flex-col items-center justify-end"
-              title={app.name}
+              aria-label={app.name}
               onClick={() => handleAppClick(app.id, index)}
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(index); }}
+              onPointerLeave={() => setHovered((h) => (h === index ? null : h))}
               style={{
                 left: `${position - scaledSize / 2}px`,
                 bottom: '0px',
@@ -297,6 +301,30 @@ const MacOSDock: React.FC<MacOSDockProps> = ({
                   filter: `drop-shadow(0 ${scale > 1.2 ? Math.max(2, baseIconSize * 0.05) : Math.max(1, baseIconSize * 0.03)}px ${scale > 1.2 ? Math.max(4, baseIconSize * 0.1) : Math.max(2, baseIconSize * 0.06)}px rgba(0,0,0,${0.2 + (scale - 1) * 0.15}))`
                 }}
               />
+
+              {/* Name label, as macOS shows above a hovered dock icon */}
+              {hovered === index && (
+                <div
+                  className="absolute pointer-events-none whitespace-nowrap"
+                  style={{
+                    bottom: `calc(100% + ${Math.max(10, baseIconSize * 0.2)}px)`,
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    padding: '4px 11px',
+                    borderRadius: '9px',
+                    fontSize: '13px',
+                    lineHeight: '18px',
+                    color: 'rgba(255, 255, 255, 0.92)',
+                    background: 'rgba(40, 40, 40, 0.72)',
+                    WebkitBackdropFilter: 'blur(20px)',
+                    backdropFilter: 'blur(20px)',
+                    border: '1px solid rgba(255, 255, 255, 0.14)',
+                    boxShadow: '0 4px 14px rgba(0, 0, 0, 0.25)',
+                  }}
+                >
+                  {app.name}
+                </div>
+              )}
 
               {/* App Indicator Dot */}
               {openApps.includes(app.id) && (
