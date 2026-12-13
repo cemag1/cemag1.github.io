@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christos Margadji</title>
+    <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <canvas id="backgroundCanvas"></canvas>
+    <main>
+        <section class="header" id="about_me">
+            <div>
+                <img src="assets/prof.JPEG" alt="Profile Picture" class="no-copy">
+            </div>
+            <div class="rhc">
+                <h1>Christos Margadji</h1>
+                <br>                
+                PhD Researcher<br>
+                <a href="https://www.sebastianpattinson.com" target="_blank">Computer-aided Manufacturing Group</a>
+                <br>
+                <br>
+                University of Cambridge, <a href="https://www.eng.cam.ac.uk" target="_blank">Department of Engineering</a><br>
+                Division E, <a href="https://www.ifm.eng.cam.ac.uk" target="_blank">Institute for Manufacturing (IfM)</a><br>
+                <br>
+                email: cm2161(at)cam(dot)ac(dot)uk<br>
+                <nav>
+                    <a href="assets/CV.pdf" target="_blank">[Download CV]</a><br>
+                    <a href="https://scholar.google.com/citations?user=Azdyvj0AAAAJ&hl=en" target="_blank">[Google Scholar]</a>
+                    <a href="https://github.com/cemag1" target="_blank">[GitHub]</a><br>
+                    <a href="https://twitter.com/MargadjiC" target="_blank">[<s>Twitter</s> X]</a>
+                    <a href="https://www.linkedin.com/in/christos-margadji/" target="_blank">[LinkedIn]</a>
+                    <a href="https://www.imdb.com/name/nm8522795/?ref_=fn_al_nm_1" target="_blank">[IMDb]</a>
+                </nav>
+            </div>
+        </section>
+
+        <section class='bio' id="bio">
+            <h2>Bio</h2>
+            I am a 3rd year PhD Researcher with the Computer-aided Manufacturing (CAM) lab of the <a href="https://www.eng.cam.ac.uk" target="_blank" style="color: black;">University of Cambridge</a> supervised by <a href="https://www.sebastianpattinson.com" target="_blank" style="color: black;">Dr. Sebastian Pattinson</a>.
+            Prior to joining the lab, I obtained an MSc in Artificial Intelligence from <a href="https://www.imperial.ac.uk/computing/" target="_blank" style="color: black;">Imperial College London, Department of Computing</a> supervised by <a href="https://www.doc.ic.ac.uk/~ajd/" target="_blank" style="color: black;">Pr. Andrew Davison</a>.
+            I also obtained my BEng in Mechanical Engineering from  <a href="https://www.birmingham.ac.uk/schools/engineering" target="_blank" style="color: black;">University of Birmingham</a>.
+            <br><br>
+            My research interest lies in applying <i>artificial intelligence for real world problems</i>, in industrial robots for manufacturing, physics modeling and beyond.
+            <br><br>
+            I have friends in industry through a number of internships, including one with the Materials Science Division of <a href="https://www.llnl.gov" target="_blank" style="color: black;">Lawrence Livermore National Laboratory (LLNL)</a> in California, USA
+            and one with the Security Division of  <a href="https://www.ibm.com/uk-en" target="_blank" style="color: black;">International Business Machines (IBM)</a> in London, UK.
+            <br><br>
+            I was the recipient of scholarships from the <a href="https://www.ukri.org/councils/epsrc/" target="_blank" style="color: black;">Engineering and Physical Sciences Research Council (EPSRC)</a> as well as the <a href="https://www.highereducation.ac.cy/index.php/en/spoudes-cyprus/ypotrofies" target="_blank" style="color: black;">Cyprus State Scholarship Foundation</a>.
+        </section>        
+
+        <section id="work">
+            <h2>Selected Projects</h2>
+           
+            <div class="container">
+                <div class="column1">
+                    <img src="assets/hig.png" alt="Project 0">
+                </div>
+                <div class="column2">
+                    <div class="text-content">
+                        <strong>Graph-Conditioned Diffusion for Image Synthesis</strong>, 2025, 
+                        <br><em>Rupert Menneer, <u>Christos Margadji</u>, Sebastian W. Pattinson</em><br>
+                        <div class="links">
+                            <a href="https://arxiv.org/abs/2502.01309">[ArXiv]</a>
+                        </div>
+                        <div class="links">
+                        </div>
+                        We introduce a novel method for conditioning diffusion-based image synthesis models with heterogeneous graph data. Existing approaches typically incorporate conditioning variables directly into model architectures, either through cross-attention layers that attend to text latents or image concatenation that spatially restrict generation. However, these methods struggle to handle complex scenarios involving diverse, relational conditioning variables, which are more naturally represented as unstructured graphs. This paper presents Heterogeneous Image Graphs (HIG), a novel representation that models conditioning variables and target images as two interconnected graphs, enabling efficient handling of variable-length conditioning inputs and their relationships. We also propose a magnitude-preserving GNN that integrates the HIG into the existing EDM2 diffusion model using a ControlNet approach. Our approach improves upon the SOTA on a variety of conditioning inputs for the COCO-stuff and Visual Genome datasets, and showcases the ability to condition on graph attributes and relationships represented by edges in the HIG.
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="column1">
+                    <img src="assets/NIR.gif" alt="Project 1">
+                </div>
+                <div class="column2">
+                    <div class="text-content">
+                        <strong>Regularized interpolation in 4D neural fields enables optimization of 3D printed geometries</strong>, 2025, 
+                        <br><em><u>Christos Margadji</u>, Andi Kuswoyo, Sebastian Pattinson.</em><br>
+                        <div class="links">
+                            <a href="https://arxiv.org/abs/2502.01517">[ArXiv]</a> <a href="" target="https://github.com/cam-cambridge/4D-neural-fields-optimise-3D-printing">[Code]</a>
+                        </div>
+                        <div class="links">
+                        </div>
+                        Neural implicit representations (NIRs) excel at encoding various types of modalities by linking coordinates to signal values, allowing the modelling of diverse dynamic phenomena and complex, high-dimensional data. While proficient at generalizing to resolutions beyond those of the training data, NIRs exhibit unstable interpolation capabilities when supervision is sparse. To address this challenge we introduce Gradient-Driven Interpolation Regularisation (GDIR) which involves computing and minimizing the partial derivative of the NIR's output with respect to sparse coordinates, thereby enabling smooth interpolation between them. Furthermore, we demonstrate that NIRs can be parameterized with manufacturing process parameters to represent the volumetric data of 3D printed parts, allowing reconstruction at previously unseen parameters. Finally, we show that models trained with GDIR can be employed for data-driven optimization to maximize the geometric fidelity between the printed artifact and its computational model. This work contributes to enhancing the robustness and applicability of NIRs in practical domains such as manufacturing.
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="column1">
+                    <img src="assets/p1.jpg" alt="Project 2">
+                </div>
+                <div class="column2">
+                    <div class="text-content">
+                        <strong>Iterative learning for efficient additive mass production</strong>, 2024, 
+                        <br><em><u>Christos Margadji</u>, Douglas Brion, Sebastian Pattinson.</em><br>
+                        <div class="links">
+                            <a href="https://www.sciencedirect.com/science/article/pii/S2214860424003178">[Article]</a> <a href="assets/papers/Iterative_learning for_efficient_additive_mass_production.pdf" target="_blank">[PDF]</a>
+                        </div>
+                        Material extrusion could enable on-demand production of complex and personalized parts but is limited by low reliability, particularly in higher-volume production. Machine learning-based methods may enhance reliability, but are often themselves insufficiently reliable for use in production. Foundation artificial intelligence models have enabled significant improvements in performance across many tasks. Here, a vision-based control system is reported, coupling active learning and uncertainty awareness with a foundation model to continually learn to build a specific part better. The resulting framework is called Iterative Learning, as it improves performance by learning from its own errors during repeated build cycles of the same part. The iterative learning approach is shown to enable robust error detection and correction while being more space, time and computationally efficient compared to a naive fine-tuning approach. This provides a path showing how foundation models may be adapted to enhance reliability across a wider range of additive manufacturing processes.
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="column1">
+                    <img src="assets/p2.jpg" alt="Project 3">
+                </div>
+                <div class="column2">
+                    <div class="text-content">
+                        <strong>Physics-informed neural networks in additive manufacturing</strong>, 2022,
+                        <br><em><u>Christos Margadji</u>, Andrew Davison, Paul Hooper.</em><br>
+                        <div class="links">
+                            <a href="assets/papers/Physics_informed_Neural_Networks_in_Additive_Manufacturing.pdf" target="_blank">[PDF]</a>
+                        </div>
+                        Laser Powder Bed Fusion is revolutionising the space and defence industries. However, its multi-physics and non-deterministic nature often render the process unstable, leading to inconsistencies in the quality of manufactured parts. Computer vision and Machine Learning can provide in-situ monitoring for flaw detection, but real-time flaw localisation remains intractable. The industry is shifting towards digital twins, that should enable further understanding of the system’s dynamics for physics-informed decisions. One of the main pillars of DT are mechanistic models, frequently expressed by partial differential equations (PDE) and traditionally solved using finite methods. This forms a bottleneck: Given the fractal resolutions needed for multi-physics LPBF modelling, prohibitive solving times are required. In this report, a parameterised Physics-informed Neural Network (PINN) is trained without any data and in a self-supervised manner to approximate the heat diffusion PDE in the context of an LPBF setup. During inference it can instantly predict thermal profiles (3D structure) and steady-state melt pool characteristics (length, width, depth, area, volume) for any combination of laser focus, power and velocity. Other use cases are also discussed. The model takes into consideration the non-linear thermal-dependent properties of the assumed material, that being 316L stainless-steel. Its reliability is verified by comparing its outputs with theoretical ground-truth data.
+                    </div>
+                   
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="column1">
+                    <img src="assets/p3.jpg" alt="Project 4">
+                </div>
+                <div class="column2">
+                    <div class="text-content">
+                    <strong>Characterising nanoparticle emissions released from 3D printing</strong>, 2021,
+                    <br><em><u>Christos Margadji</u>, Omid Doustdar, Jose Herreros.</em><br>
+                    Molten material used for heat-assisted material extrusion undergoes thermal decomposition, in the process releasing airborne particles that may be toxic for humans. We evaluate the particle number concentrations formed within the build chamber during printing with various materials, using a scanning mobility particle sizer and a custom-made isokinetic sampling probe. The effect of multi-material printing has also been investigated, while also assessing the effectiveness of the proposed particle mitigation solution. The thermal profile of the selected materials was also obtained using a TGA.  The results indicate that while specific materials are widely regarded as dangerous to work with, there are other less known, yet more volatile, that can cause up to six times higher particle concentrations. It is also evident that while Mono-Extrusion print emissions reach their peak during the warm-up phase, Dual-Extrusion prints release emissions at a steady-state magnitude near that very same peak throughout the whole print. The filter was found to be effective; however, the ventilation of the system inadequate. In general, the study suggests that more research should be put into the emissions of all available materials before reaching the public and that more intense abatement methods should be implemented.
+                    </div>
+                    <div class="links">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    <footer>
+        &copy; 2023 Christos Margadji, <a href="https://cemag1.github.io" style="color: blue;">cemag1.github.io</a>
+    </footer>
+
+    </main>
+
+    <script>
+        // Function to generate a random RGB color
+        function getRandomColor() {
+            const r = Math.floor(Math.random() * 256);
+            const g = Math.floor(Math.random() * 256);
+            const b = Math.floor(Math.random() * 256);
+            return `rgba(${r}, ${g}, ${b}, 0.5)`;
+        }
+
+        // Initialize canvas
+        const canvas = document.getElementById('backgroundCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Fill the canvas with a random color
+        const backgroundColor = getRandomColor();
+        document.body.style.backgroundColor = backgroundColor;
+
+        ctx.fillStyle = `rgba(0, 0, 0, 0)`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Variables for drawing
+        let drawing = true ;
+        let lastX, lastY;
+
+        // Draw on the canvas
+        canvas.addEventListener('mousemove', (e) => {
+            if (drawing) {
+                const x = e.clientX;
+                const y = e.clientY;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(x, y);
+                ctx.strokeStyle = 'black'; // Set the drawing color
+                ctx.lineWidth = 5; // Set the line width
+                ctx.stroke();
+                lastX = x;
+                lastY = y;
+            }
+        });
+
+        // Adjust canvas size on window resize
+        window.onresize = function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            ctx.fillStyle = `rgba(0, 0, 0, 0)`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        };
+        window.onload = function() {
+        const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                img.style.border = `2px solid ${backgroundColor}`;
+            });
+        };
+    </script>
+
+</body>
+</html>

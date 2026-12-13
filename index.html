@@ -1,210 +1,1765 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Christos Margadji</title>
-    <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>
+/* Phones get the terminal-only version (phone.html): narrow screens, and touch screens
+   too short for the desktop (a phone on its side). Add ?desktop to stay on this page. */
+if (matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)').matches
+    && !/[?&]desktop\b/.test(location.search)) location.replace('phone.html');
+</script>
+<title>Christos Margadji</title>
+<meta name="description" content="Christos Margadji — AI Scientist at Matta and PhD Researcher, University of Cambridge.">
+<link rel="canonical" href="https://cemag1.github.io/">
+<!-- link previews (LinkedIn, X, Slack, ...): picture built by scripts/make_social_image.py -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cemag1.github.io/">
+<meta property="og:title" content="Christos Margadji">
+<meta property="og:description" content="AI Scientist at Matta and PhD Researcher, University of Cambridge.">
+<meta property="og:image" content="https://cemag1.github.io/assets/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Illustrated portrait of Christos Margadji in front of a waterfall">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+<!-- React components (21st.dev / shadcn) built from app/ with `npm run build:island` -->
+<link rel="stylesheet" href="assets/app/islands.css">
+<link rel="stylesheet" href="assets/fonts.css">  <!-- Inter + JetBrains Mono, served locally -->
+<style>
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", monospace;
+  --accent: #0a7aff;
+  --label-sel: #0b63d6;
+  --text: #1d1d1f;
+  --text-2: rgba(0,0,0,.5);
+  --hair: rgba(0,0,0,.1);
+  --glass: rgba(255,255,255,.16);
+  --menu-bg: rgba(242,242,245,.74);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  font: 13px/1.35 var(--font); color: var(--text); background: #5d5368;
+  -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
+  touch-action: none;
+}
+button { font: inherit; color: inherit; }
+svg { display: block; }
+
+/* ================= wallpaper ================= */
+#wall { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(160deg, #50607e, #2a2d3a); }
+#wall .wp {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity .9s ease;
+}
+#wall .wp.lo { filter: blur(24px); transform: scale(1.08); }
+#wall .wp.on { opacity: 1; }
+/* light wallpapers: darker dock separator and running dots */
+body.light-dock .dsep { background: rgba(0,0,0,.18); }
+body.light-dock .di .dot { background: rgba(0,0,0,.65); box-shadow: none; }
+
+/* ================= menu bar ================= */
+#menubar {
+  position: fixed; top: 0; left: 0; right: 0; height: 30px; z-index: 1000;
+  display: flex; align-items: center; padding: 0 10px; color: #1d1d1f;
+  font-size: 14px; letter-spacing: -.01em;
+  background: rgba(244,243,240,.72);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow: 0 .5px 0 rgba(0,0,0,.08);
+}
+#menubar.island { top: 0; left: 0; right: 0; height: auto; padding: 0; display: block;
+  background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: inherit; }
+.mb { position: relative; }
+.mb-btn {
+  all: unset; display: flex; align-items: center; height: 24px; padding: 0 11px; border-radius: 7px; cursor: default;
+}
+.mb-btn.logo { padding: 0 11px; }
+.mb-btn.app { font-weight: 700; }
+.mb.open > .mb-btn { background: rgba(0,0,0,.1); }
+.mb-right { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.mb-right .mb-btn { padding: 0 7px; }
+.mb-right svg { width: 16px; height: 16px; }
+#clock { padding: 0 8px 0 6px; font-variant-numeric: tabular-nums; }
+
+.menu {
+  display: none; position: absolute; top: 29px; left: 0; min-width: 236px; padding: 5px;
+  color: var(--text); text-shadow: none;
+  background: var(--menu-bg);
+  -webkit-backdrop-filter: blur(40px) saturate(1.9); backdrop-filter: blur(40px) saturate(1.9);
+  border-radius: 13px;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.45), 0 14px 40px rgba(0,0,0,.24);
+}
+.mb.open .menu { display: block; }
+.mb-right .menu { left: auto; right: 0; }
+.menu button {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 18px; width: 100%;
+  height: 24px; padding: 0 10px 0 22px; border-radius: 7px; cursor: default; white-space: nowrap; position: relative;
+}
+.menu button .k { margin-left: auto; color: var(--text-2); }
+.menu button .chk { position: absolute; left: 7px; font-size: 11px; }
+.menu button:not([disabled]):hover { background: var(--accent); color: #fff; }
+.menu button:not([disabled]):hover .k { color: rgba(255,255,255,.8); }
+.menu button[disabled] { color: rgba(0,0,0,.28); }
+.menu hr { border: 0; height: 1px; background: var(--hair); margin: 5px 10px; }
+
+/* right-click menu on the desktop background: same dark glass as the menu bar's dropdowns */
+#ctx { display: none; position: fixed; z-index: 3000; min-width: 220px; padding: 4px 0; color: #fff; font-size: 14px;
+  background: rgba(40,40,40,.75); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,.18); border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12);
+  animation: menuFadeIn .15s cubic-bezier(.23,1,.32,1); }
+#ctx.on { display: block; }
+#ctx button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 4px 16px; cursor: default; white-space: nowrap; }
+#ctx button:not([disabled]):hover, #ctx button:focus-visible { background: rgba(255,255,255,.1); }
+#ctx button[disabled] { color: rgba(255,255,255,.45); max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+#ctx hr { border: 0; height: 1px; background: rgba(255,255,255,.15); margin: 4px 8px; }
+
+/* ================= icons ================= */
+.ico { width: var(--sz, 64px); height: var(--sz, 64px); position: relative; display: grid; place-items: center; flex: none; container-type: size; }
+.appsvg { width: 100%; height: 100%; overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)) drop-shadow(0 3px 6px rgba(0,0,0,.16)); }
+.docsvg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.22)) drop-shadow(0 3px 6px rgba(0,0,0,.12)); }
+.pg {
+  height: 92%; aspect-ratio: .773; background: #fff; position: relative; overflow: hidden;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.22), 0 1px 3px rgba(0,0,0,.28);
+}
+.pg > img.full { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.pg > img.fig { width: 100%; height: 46%; object-fit: cover; display: block; }
+.pg .ln { position: absolute; left: 10%; right: 10%; display: grid; gap: 4.5cqw; }
+.pg .ln i { display: block; height: 2.2cqw; min-height: 1px; background: #c8c8cc; border-radius: 1px; }
+.pg .ln i.t { background: #6e6e73; width: 80%; }
+.pg .ln i:nth-child(4n) { width: 64%; }
+.pg.fold { clip-path: polygon(0 0, 74% 0, 100% 19%, 100% 100%, 0 100%); }
+.pg.fold::before { content: ""; position: absolute; top: 0; right: 0; width: 26%; height: 19%; background: linear-gradient(225deg, transparent 50%, #dcdce0 50%); }
+.pg .badge { position: absolute; bottom: 9%; left: 50%; transform: translateX(-50%); font: 700 13cqw/1 var(--font); color: #8e8e93; letter-spacing: .02em; }
+.imgt { max-width: 90cqw; max-height: 90cqh; display: block; border-radius: 4px; box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.3); background: #ddd; }
+.alias {
+  position: absolute; left: 6%; bottom: 7%; width: 26%; height: 26%; border-radius: 24%;
+  background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 1px 2px rgba(0,0,0,.3); display: grid; place-items: center;
+}
+.alias svg { width: 70%; height: 70%; }
+
+/* ================= desktop ================= */
+#desktop { position: fixed; inset: 0; z-index: 2; }
+.dicon { position: absolute; width: 124px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: default; touch-action: none; }
+.dicon .ico { border-radius: 7px; padding: 2px; }
+.dicon .lbl {
+  font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.3; color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.75), 0 0 1px rgba(0,0,0,.6), 0 0 8px rgba(0,0,0,.35);
+  padding: 0 3px; border-radius: 5px; max-width: 124px; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.dicon.sel .ico { background: rgba(0,0,0,.24); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.dicon.sel .lbl { background: var(--label-sel); text-shadow: none; -webkit-line-clamp: unset; }
+.dicon.drag { z-index: 5; opacity: .85; }
+#marquee { position: fixed; z-index: 3; border: 1px solid rgba(255,255,255,.75); background: rgba(255,255,255,.18); border-radius: 2px; display: none; pointer-events: none; }
+
+/* ================= windows ================= */
+.window {
+  position: fixed; z-index: 10; display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border-radius: 26px; min-width: 300px; min-height: 160px;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.24), 0 32px 90px rgba(0,0,0,.36), 0 10px 26px rgba(0,0,0,.18);
+  animation: winIn .24s cubic-bezier(.2,.9,.25,1.08);
+  user-select: text; -webkit-user-select: text;
+}
+.window::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); z-index: 50; }
+.window.inactive { box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 16px 44px rgba(0,0,0,.2); }
+.window.closing { animation: winOut .16s ease-in forwards; }
+.window.zoomed { border-radius: 18px; }
+@keyframes winIn { from { opacity: 0; transform: scale(.92) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes winOut { to { opacity: 0; transform: scale(.94); } }
+
+.lights { display: flex; gap: 8px; flex: none; }
+.lights button {
+  all: unset; width: 12px; height: 12px; border-radius: 50%; display: grid; place-items: center; cursor: default;
+  box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18);
+}
+.lights .l-close { background: #ff5f57; } .lights .l-min { background: #febc2e; } .lights .l-zoom { background: #28c840; }
+.lights svg { width: 8px; height: 8px; opacity: 0; }
+.lights:hover svg { opacity: 1; }
+.window.inactive .lights:not(:hover) button { background: #d6d6da; }
+
+.toolbar { height: 52px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 20px; user-select: none; -webkit-user-select: none; }
+.toolbar .ttl { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.toolbar .ttl small { display: block; font-size: 11px; font-weight: 500; color: var(--text-2); }
+.toolbar .center { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-size: 13px; font-weight: 600; color: rgba(0,0,0,.75); }
+.spacer { flex: 1; }
+.cap {
+  height: 34px; border-radius: 17px; display: flex; align-items: center; padding: 0 3px; flex: none;
+  background: rgba(255,255,255,.82);
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.07), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.cap button { all: unset; height: 28px; min-width: 30px; padding: 0 6px; border-radius: 14px; display: grid; place-items: center; color: #3c3c43; cursor: default; box-sizing: border-box; }
+.cap button svg { width: 16px; height: 16px; }
+.cap button:hover:not([disabled]) { background: rgba(0,0,0,.06); }
+.cap button[disabled] { color: #c0c0c6; }
+.cap button.on { background: rgba(0,0,0,.08); }
+.cap.txt button { font-size: 13px; font-weight: 500; padding: 0 12px; display: flex; gap: 6px; }
+.cap.search { padding: 0 12px 0 10px; gap: 6px; color: #6e6e73; width: 190px; }
+.cap.search svg { width: 15px; height: 15px; flex: none; }
+.cap.search input { all: unset; flex: 1; min-width: 0; font-size: 13px; color: var(--text); }
+.cap.search input::placeholder { color: #8e8e93; }
+.wbody { flex: 1; overflow: auto; position: relative; }
+
+/* --- Finder --- */
+.window.finder { flex-direction: row; }
+.sidebar {
+  width: 200px; flex: none; margin: 8px 0 8px 8px; border-radius: 18px; padding: 16px 10px 10px;
+  background: #f1f1f4; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.07);
+  display: flex; flex-direction: column; user-select: none; -webkit-user-select: none;
+}
+.sidebar .lights { margin: 2px 0 16px 8px; }
+.sb-h { font-size: 11px; font-weight: 600; color: rgba(0,0,0,.42); padding: 8px 10px 4px; }
+.sb-i { all: unset; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border-radius: 9px; cursor: default; font-size: 13px; }
+.sb-i svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.sb-i span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-i.on { background: rgba(0,0,0,.08); }
+.sb-i:hover:not(.on) { background: rgba(0,0,0,.035); }
+.fmain { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* --- Maps: the map fills the window; sidebar, buttons and cards float on it, as in Apple Maps --- */
+.window.maps { background: #aad3f0; }
+.map-view { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.map-view.drag { cursor: grabbing; }
+.map-view canvas { display: block; width: 100%; height: 100%; }
+.map-load { position: absolute; inset: 0; display: grid; place-items: center; color: #3a5a73; font-size: 13px; }
+.map-glass { background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 8px 28px rgba(0,0,0,.14); }
+.map-side { position: absolute; left: 8px; top: 8px; bottom: 8px; width: 264px; border-radius: 20px; padding: 16px 10px 10px;
+  display: flex; flex-direction: column; z-index: 2; user-select: none; -webkit-user-select: none; }
+.map-side .lights { margin: 2px 0 14px 8px; }
+.map-side .cap.search { width: auto; margin: 0 2px 12px; background: rgba(118,118,128,.12); box-shadow: none; }
+.map-sum { padding: 0 10px 10px; }
+.map-sum h3 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.map-sum p { margin: 2px 0 0; font-size: 12px; color: var(--text-2); }
+.map-bar { height: 5px; border-radius: 3px; background: rgba(0,0,0,.08); margin-top: 8px; overflow: hidden; }
+.map-bar i { display: block; height: 100%; background: #ff7a5c; border-radius: inherit; }
+.map-list { flex: 1; overflow: auto; margin: 0 -4px; padding: 0 4px; }
+.map-list .sb-h { padding-top: 10px; }
+.map-row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border-radius: 10px; cursor: default; font-size: 13px; }
+.map-row:hover { background: rgba(0,0,0,.05); }
+.map-row.on { background: rgba(0,0,0,.09); }
+.map-row .fl { font-size: 17px; width: 22px; text-align: center; flex: none; }
+.map-row .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-row .home { width: 14px; height: 14px; flex: none; color: #ff7a5c; margin-left: -4px; }
+.map-row .ok { color: #ff7a5c; font-size: 12px; margin-left: auto; }
+.map-empty { padding: 6px 10px; font-size: 12px; color: var(--text-2); line-height: 1.45; }
+.map-ctl { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+.map-ctl .grp { border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+.map-ctl button { all: unset; width: 34px; height: 34px; display: grid; place-items: center; font-size: 19px; color: #3c3c43; cursor: default; }
+.map-ctl button:hover { background: rgba(0,0,0,.06); }
+.map-ctl .grp button + button { border-top: .5px solid rgba(0,0,0,.12); }
+.map-ctl svg { width: 17px; height: 17px; }
+.map-card { position: absolute; right: 12px; bottom: 12px; z-index: 2; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; min-width: 200px; }
+.map-card[hidden] { display: none; }
+.map-card .fl { font-size: 28px; }
+.map-card b { display: block; font-size: 15px; }
+.map-card span { font-size: 12px; color: var(--text-2); }
+.map-card span.v { color: #e5532f; font-weight: 600; }
+.map-card small { display: block; max-width: 260px; margin-top: 3px; font-size: 11.5px; line-height: 1.4; color: var(--text-2); }
+.map-tip { position: absolute; z-index: 3; pointer-events: none; padding: 3px 8px; border-radius: 7px; font-size: 12px; font-weight: 500;
+  background: rgba(30,30,32,.86); color: #fff; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
+.map-attr { position: absolute; right: 10px; bottom: 4px; font-size: 9.5px; color: rgba(0,0,0,.4); z-index: 1; pointer-events: none; }
+.map-card:not([hidden]) ~ .map-attr { display: none; }
+.sm-lights { display: none; }
+.fmain .toolbar { padding-left: 14px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px 4px; padding: 8px 18px 24px; align-content: start; }
+.fitem { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 2px; cursor: default; }
+.fitem .ico { border-radius: 7px; padding: 2px; }
+.fitem .lbl { font-size: 12px; text-align: center; line-height: 1.25; padding: 1px 5px; border-radius: 5px; max-width: 100%; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fitem.sel .ico { background: rgba(0,0,0,.07); }
+.fitem.sel .lbl { background: var(--label-sel); color: #fff; -webkit-line-clamp: unset; }
+.window.inactive .fitem.sel .lbl { background: #d4d4d8; color: var(--text); }
+.flist { width: 100%; border-collapse: collapse; font-size: 13px; }
+.flist th { position: sticky; top: 0; background: #fff; text-align: left; font-weight: 500; font-size: 12px; color: var(--text-2); padding: 6px 10px; border-bottom: 1px solid var(--hair); }
+.flist td { padding: 3px 10px; white-space: nowrap; }
+.flist td:first-child { display: flex; align-items: center; gap: 8px; }
+.flist tr:nth-child(even) td { background: #f6f6f8; }
+.flist tr.sel td { background: var(--accent) !important; color: #fff; }
+.flist td.dim { color: var(--text-2); }
+.flist tr.sel td.dim { color: rgba(255,255,255,.8); }
+.flist th:first-child, .flist td:first-child { padding-left: 22px; }
+.empty { color: var(--text-2); text-align: center; padding: 60px 20px; font-size: 13px; }
+
+/* --- Quick Look / TextEdit / Preview --- */
+.ql .wbody, .textedit .wbody { background: #fff; }
+.doc { padding: 6px 30px 30px; font-size: 14px; line-height: 1.6; color: #1d1d1f; user-select: text; }
+.doc h2 { font-size: 21px; line-height: 1.25; margin: 4px 0 6px; letter-spacing: -.01em; }
+.doc .meta { color: var(--text-2); font-size: 13px; margin-bottom: 14px; }
+.doc .hero { width: 100%; border-radius: 12px; display: block; margin: 6px 0 18px; background: #eee; box-shadow: 0 0 0 .5px rgba(0,0,0,.1); }
+.doc a { color: var(--accent); text-decoration: none; }
+.doc a:hover { text-decoration: underline; }
+.doc p { margin: 0 0 12px; }
+.textedit .doc { padding: 22px 34px 34px; font-size: 13.5px; }
+.preview .wbody { background: #e9e9ec; display: grid; place-items: center; }
+.preview iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.preview .wbody img { max-width: calc(100% - 40px); max-height: calc(100% - 40px); display: block; box-shadow: 0 4px 20px rgba(0,0,0,.18); }
+
+/* --- Terminal --- */
+.window.terminal { background: rgba(28,28,30,.9); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); }
+.window.terminal::after { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.terminal .toolbar { height: 40px; position: relative; }
+.terminal .toolbar .center { color: rgba(255,255,255,.62); }
+.window.terminal.inactive .lights:not(:hover) button { background: #4b4b50; }
+.terminal .wbody { scrollbar-color: rgba(255,255,255,.25) transparent; }
+.term { padding: 4px 16px 16px; min-height: 100%; font: 12.5px/1.5 var(--mono); color: #ececec; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.term .line { min-height: 1.5em; }
+.term .in { display: flex; }
+.term input { all: unset; flex: 1; min-width: 0; color: #fff; caret-color: #ececec; font: inherit; white-space: pre; }
+.term a { color: #6cb6ff; }
+.term .tap { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+.term .tap:hover span, .term .tap:hover { text-decoration: underline; text-underline-offset: 2px; }
+.c-g { color: #6dd66d; } .c-b { color: #6cb6ff; } .c-y { color: #f0cd5f; } .c-m { color: #e08cf0; }
+.c-c { color: #5ad1d1; } .c-r { color: #ff7a72; } .c-d { color: #8e8e93; } .c-w { color: #fff; font-weight: 700; }
+.fetch { display: flex; gap: 24px; flex-wrap: wrap; margin: 6px 0 8px; }
+.fetch pre { margin: 0; font: inherit; line-height: 1.3; }
+/* info sits beside the portrait while it has ~40 characters of room, and drops below it otherwise */
+.fetch pre.info { flex: 1 1 40ch; min-width: 0; white-space: pre-wrap; }
+.fetch pre.ascii { font-size: 5px; line-height: 1; letter-spacing: 0; font-weight: 700; align-self: center; }
+.swatch { display: inline-block; width: 22px; height: 12px; }
+.term pre.smi { margin: 0; font: inherit; white-space: pre; overflow-x: auto; }
+.term pre.wmap { margin: 0 0 6px; font: inherit; font-size: 11px; line-height: 1; white-space: pre; overflow-x: auto; }
+
+/* ================= dock ================= */
+#dock {
+  position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 900;
+  display: flex; align-items: flex-end; gap: 4px; padding: 6px 7px;
+  background: rgba(255,255,255,.17);
+  -webkit-backdrop-filter: blur(26px) saturate(1.9) brightness(1.06); backdrop-filter: blur(26px) saturate(1.9) brightness(1.06);
+  border-radius: 28px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.32), inset 0 1.5px 1px rgba(255,255,255,.4), inset 0 -1px 1px rgba(255,255,255,.12), 0 12px 40px rgba(0,0,0,.24);
+}
+.di { all: unset; position: relative; display: flex; justify-content: center; align-items: flex-end; width: 54px; height: 54px; cursor: default; transition: width .18s ease, height .18s ease; }
+#dock.mag .di { transition: none; }
+#dock.island { bottom: 8px; display: block; padding: 0; gap: 0; border-radius: 0;
+  background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.di .ico { --sz: 100%; width: 100%; height: 100%; }
+.di.bounce .ico { animation: bounce .5s ease 2; }
+@keyframes bounce { 40% { transform: translateY(-18px); } }
+.di .dot { position: absolute; bottom: -5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 2px rgba(0,0,0,.4); opacity: 0; }
+.di.run .dot { opacity: 1; }
+.di .tip {
+  position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+  padding: 4px 11px; border-radius: 9px; white-space: nowrap; font-size: 13px; color: var(--text);
+  background: rgba(240,240,244,.8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.15), 0 4px 14px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none; transition: opacity .1s;
+}
+.di:hover .tip { opacity: 1; }
+.dsep { width: 1px; align-self: stretch; margin: 6px 5px; background: rgba(255,255,255,.38); }
+
+/* ================= spotlight ================= */
+#spot { position: fixed; inset: 0; z-index: 2000; display: none; }
+#spot.on { display: block; }
+.sp-box { position: absolute; top: 20vh; left: 50%; transform: translateX(-50%); width: min(680px, calc(100vw - 32px)); animation: spIn .16s ease-out; }
+@keyframes spIn { from { opacity: 0; transform: translateX(-50%) scale(.97); } }
+.sp-bar, .sp-res {
+  background: rgba(246,246,248,.72); -webkit-backdrop-filter: blur(40px) saturate(1.9); backdrop-filter: blur(40px) saturate(1.9);
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.16), inset 0 0 0 1px rgba(255,255,255,.5), 0 20px 60px rgba(0,0,0,.28);
+}
+.sp-bar { height: 56px; border-radius: 28px; display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+.sp-bar svg { width: 22px; height: 22px; color: #6e6e73; flex: none; }
+.sp-bar input { all: unset; flex: 1; font-size: 22px; font-weight: 400; color: var(--text); }
+.sp-bar input::placeholder { color: #8e8e93; }
+.sp-res { margin-top: 8px; border-radius: 22px; padding: 8px; max-height: 50vh; overflow: auto; display: none; }
+.sp-res.on { display: block; }
+.sp-h { font-size: 11px; font-weight: 600; color: var(--text-2); padding: 6px 10px 4px; }
+.sp-row { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 11px; cursor: default; font-size: 14px; }
+.sp-row .k { margin-left: auto; font-size: 12px; color: var(--text-2); }
+.sp-row.on { background: var(--accent); color: #fff; }
+.sp-row.on .k { color: rgba(255,255,255,.8); }
+
+/* ================= notification ================= */
+#notif {
+  position: fixed; top: 40px; right: 10px; z-index: 1500; width: 360px; max-width: calc(100vw - 20px);
+  display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 12px 14px; border-radius: 22px;
+  background: rgba(246,246,248,.74); -webkit-backdrop-filter: blur(40px) saturate(1.9); backdrop-filter: blur(40px) saturate(1.9);
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.14), inset 0 0 0 1px rgba(255,255,255,.5), 0 12px 36px rgba(0,0,0,.22);
+  transform: translateX(calc(100% + 24px)); transition: transform .45s cubic-bezier(.2,.9,.25,1.05); cursor: default;
+}
+#notif.on { transform: none; }
+#notif .ico { --sz: 40px; }
+#notif b { font-size: 13px; }
+#notif .when { float: right; font-size: 12px; color: var(--text-2); }
+#notif p { margin: 1px 0 0; font-size: 13px; line-height: 1.35; }
+#notif .x { position: absolute; top: -6px; left: -6px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgba(246,246,248,.95); box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 1px 3px rgba(0,0,0,.2); display: grid; place-items: center; opacity: 0; transition: opacity .1s; padding: 0; }
+#notif:hover .x { opacity: 1; }
+#notif .x svg { width: 8px; height: 8px; }
+
+/* ================= small screens ================= */
+@media (max-width: 760px) {
+  #menubar { height: 30px; padding: 0 4px; }
+  .mb.hide-sm, .mb-right .hide-sm { display: none; }
+  .menu { top: 31px; }
+  .window, .window.zoomed {
+    left: 8px !important; right: 8px; top: 38px !important; width: auto !important;
+    height: calc(100% - 38px - 84px) !important; border-radius: 22px;
+  }
+  .window.finder .sidebar { display: none; }
+  .window.finder .fmain .toolbar { padding-left: 18px; }
+  .window.finder .sm-lights { display: block; margin-right: 4px; }
+  .cap.search, .cap.view { display: none; }
+  .di { width: 44px !important; height: 44px !important; }
+  .di.web, .di .tip { display: none; }
+  .dicon { width: 84px; }
+  .dicon .lbl { max-width: 84px; font-size: 11px; }
+  .fgrid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); padding: 8px 10px 20px; }
+  #notif { top: 38px; right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
-    <canvas id="backgroundCanvas"></canvas>
-    <main>
-        <section class="header" id="about_me">
-            <div>
-                <img src="assets/prof.JPEG" alt="Profile Picture" class="no-copy">
-            </div>
-            <div class="rhc">
-                <h1>Christos Margadji</h1>
-                <br>                
-                PhD Researcher<br>
-                <a href="https://www.sebastianpattinson.com" target="_blank">Computer-aided Manufacturing Group</a>
-                <br>
-                <br>
-                University of Cambridge, <a href="https://www.eng.cam.ac.uk" target="_blank">Department of Engineering</a><br>
-                Division E, <a href="https://www.ifm.eng.cam.ac.uk" target="_blank">Institute for Manufacturing (IfM)</a><br>
-                <br>
-                email: cm2161(at)cam(dot)ac(dot)uk<br>
-                <nav>
-                    <a href="assets/CV.pdf" target="_blank">[Download CV]</a><br>
-                    <a href="https://scholar.google.com/citations?user=Azdyvj0AAAAJ&hl=en" target="_blank">[Google Scholar]</a>
-                    <a href="https://github.com/cemag1" target="_blank">[GitHub]</a><br>
-                    <a href="https://twitter.com/MargadjiC" target="_blank">[<s>Twitter</s> X]</a>
-                    <a href="https://www.linkedin.com/in/christos-margadji/" target="_blank">[LinkedIn]</a>
-                    <a href="https://www.imdb.com/name/nm8522795/?ref_=fn_al_nm_1" target="_blank">[IMDb]</a>
-                </nav>
-            </div>
-        </section>
 
-        <section class='bio' id="bio">
-            <h2>Bio</h2>
-            I am a 3rd year PhD Researcher with the Computer-aided Manufacturing (CAM) lab of the <a href="https://www.eng.cam.ac.uk" target="_blank" style="color: black;">University of Cambridge</a> supervised by <a href="https://www.sebastianpattinson.com" target="_blank" style="color: black;">Dr. Sebastian Pattinson</a>.
-            Prior to joining the lab, I obtained an MSc in Artificial Intelligence from <a href="https://www.imperial.ac.uk/computing/" target="_blank" style="color: black;">Imperial College London, Department of Computing</a> supervised by <a href="https://www.doc.ic.ac.uk/~ajd/" target="_blank" style="color: black;">Pr. Andrew Davison</a>.
-            I also obtained my BEng in Mechanical Engineering from  <a href="https://www.birmingham.ac.uk/schools/engineering" target="_blank" style="color: black;">University of Birmingham</a>.
-            <br><br>
-            My research interest lies in applying <i>artificial intelligence for real world problems</i>, in industrial robots for manufacturing, physics modeling and beyond.
-            <br><br>
-            I have friends in industry through a number of internships, including one with the Materials Science Division of <a href="https://www.llnl.gov" target="_blank" style="color: black;">Lawrence Livermore National Laboratory (LLNL)</a> in California, USA
-            and one with the Security Division of  <a href="https://www.ibm.com/uk-en" target="_blank" style="color: black;">International Business Machines (IBM)</a> in London, UK.
-            <br><br>
-            I was the recipient of scholarships from the <a href="https://www.ukri.org/councils/epsrc/" target="_blank" style="color: black;">Engineering and Physical Sciences Research Council (EPSRC)</a> as well as the <a href="https://www.highereducation.ac.cy/index.php/en/spoudes-cyprus/ypotrofies" target="_blank" style="color: black;">Cyprus State Scholarship Foundation</a>.
-        </section>        
+<div id="wall"><img class="wp lo" alt=""><img class="wp hi" alt=""></div>
+<header id="menubar"></header>
+<main id="desktop" aria-label="Desktop"></main>
+<div id="marquee"></div>
+<nav id="dock" aria-label="Dock"></nav>
+<div id="spot" role="dialog" aria-label="Spotlight">
+  <div class="sp-box">
+    <div class="sp-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><input placeholder="Spotlight Search" aria-label="Spotlight Search" autocomplete="off" spellcheck="false"></div>
+    <div class="sp-res"></div>
+  </div>
+</div>
+<div id="notif" role="status"></div>
 
-        <section id="work">
-            <h2>Selected Projects</h2>
-           
-            <div class="container">
-                <div class="column1">
-                    <img src="assets/hig.png" alt="Project 0">
-                </div>
-                <div class="column2">
-                    <div class="text-content">
-                        <strong>Graph-Conditioned Diffusion for Image Synthesis</strong>, 2025, 
-                        <br><em>Rupert Menneer, <u>Christos Margadji</u>, Sebastian W. Pattinson</em><br>
-                        <div class="links">
-                            <a href="https://arxiv.org/abs/2502.01309">[ArXiv]</a>
-                        </div>
-                        <div class="links">
-                        </div>
-                        We introduce a novel method for conditioning diffusion-based image synthesis models with heterogeneous graph data. Existing approaches typically incorporate conditioning variables directly into model architectures, either through cross-attention layers that attend to text latents or image concatenation that spatially restrict generation. However, these methods struggle to handle complex scenarios involving diverse, relational conditioning variables, which are more naturally represented as unstructured graphs. This paper presents Heterogeneous Image Graphs (HIG), a novel representation that models conditioning variables and target images as two interconnected graphs, enabling efficient handling of variable-length conditioning inputs and their relationships. We also propose a magnitude-preserving GNN that integrates the HIG into the existing EDM2 diffusion model using a ControlNet approach. Our approach improves upon the SOTA on a variety of conditioning inputs for the COCO-stuff and Visual Genome datasets, and showcases the ability to condition on graph attributes and relationships represented by edges in the HIG.
-                    </div>
+<script src="assets/wallpapers.js"></script>
+<script src="assets/my_wallpapers.js"></script>
+<script src="assets/app/islands.js"></script>
+<script src="assets/ascii_portrait.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/places.js"></script>
+<script>
+/* =====================================================================
+   CONTENT
+   ===================================================================== */
+/* PAPERS, LINKS and ABOUT_HTML live in assets/content.js (shared with phone.html). */
 
-                </div>
-            </div>
+// Open the terminal automatically on large screens.
+const AUTO_OPEN_TERMINAL = true;
 
-            <div class="container">
-                <div class="column1">
-                    <img src="assets/NIR.gif" alt="Project 1">
-                </div>
-                <div class="column2">
-                    <div class="text-content">
-                        <strong>Regularized interpolation in 4D neural fields enables optimization of 3D printed geometries</strong>, 2025, 
-                        <br><em><u>Christos Margadji</u>, Andi Kuswoyo, Sebastian Pattinson.</em><br>
-                        <div class="links">
-                            <a href="https://arxiv.org/abs/2502.01517">[ArXiv]</a> <a href="" target="https://github.com/cam-cambridge/4D-neural-fields-optimise-3D-printing">[Code]</a>
-                        </div>
-                        <div class="links">
-                        </div>
-                        Neural implicit representations (NIRs) excel at encoding various types of modalities by linking coordinates to signal values, allowing the modelling of diverse dynamic phenomena and complex, high-dimensional data. While proficient at generalizing to resolutions beyond those of the training data, NIRs exhibit unstable interpolation capabilities when supervision is sparse. To address this challenge we introduce Gradient-Driven Interpolation Regularisation (GDIR) which involves computing and minimizing the partial derivative of the NIR's output with respect to sparse coordinates, thereby enabling smooth interpolation between them. Furthermore, we demonstrate that NIRs can be parameterized with manufacturing process parameters to represent the volumetric data of 3D printed parts, allowing reconstruction at previously unseen parameters. Finally, we show that models trained with GDIR can be employed for data-driven optimization to maximize the geometric fidelity between the printed artifact and its computational model. This work contributes to enhancing the robustness and applicability of NIRs in practical domains such as manufacturing.
-                    </div>
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const isSmall = () => matchMedia('(max-width: 760px)').matches;
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const S = (d, extra = '') => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const SYM = {
+  back: S('<path d="M10 3 5 8l5 5"/>'), fwd: S('<path d="m6 3 5 5-5 5"/>'),
+  grid: S('<rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/>'),
+  list: S('<path d="M5.5 4h8.5M5.5 8h8.5M5.5 12h8.5"/><circle cx="2.5" cy="4" r=".6" fill="currentColor"/><circle cx="2.5" cy="8" r=".6" fill="currentColor"/><circle cx="2.5" cy="12" r=".6" fill="currentColor"/>'),
+  search: S('<circle cx="7" cy="7" r="4.6"/><path d="m14 14-3.6-3.6"/>'),
+  desktop: S('<rect x="1.5" y="2.5" width="13" height="9" rx="1.6"/><path d="M5.5 14h5M8 11.5V14"/>'),
+  folder: S('<path d="M1.6 4.6c0-.6.5-1.1 1.1-1.1h3.2l1.5 1.5h5.9c.6 0 1.1.5 1.1 1.1v6.3c0 .6-.5 1.1-1.1 1.1H2.7c-.6 0-1.1-.5-1.1-1.1z"/>'),
+  doc: S('<path d="M4 1.8h5l3 3v9.4H4z"/><path d="M9 1.8v3h3"/>'),
+  link: S('<path d="m6.3 9.7 3.4-3.4"/><path d="m7.3 4.6 1-1a2.6 2.6 0 0 1 3.7 3.7l-1 1M8.7 11.4l-1 1a2.6 2.6 0 0 1-3.7-3.7l1-1"/>'),
+  photo: S('<rect x="1.5" y="2.8" width="13" height="10.4" rx="1.8"/><circle cx="5.4" cy="6.3" r="1.2"/><path d="m2 12 3.8-3.4 2.7 2.3 1.9-1.5 3.6 3"/>'),
+  trash: S('<path d="M2.5 4h11M6 4V2.5h4V4M3.8 4l.8 10h6.8l.8-10"/>'),
+  share: S('<path d="M8 1.8v8.5M5 4.6l3-3 3 3"/><path d="M5 7H3.6v7h8.8V7H11"/>'),
+  ext: S('<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5"/><path d="M12 9.5v3.6H3V4h3.5"/>'),
+  more: S('<circle cx="3.5" cy="8" r=".9" fill="currentColor"/><circle cx="8" cy="8" r=".9" fill="currentColor"/><circle cx="12.5" cy="8" r=".9" fill="currentColor"/>'),
+  zoomIn: S('<circle cx="7" cy="7" r="4.6"/><path d="m14 14-3.6-3.6M5 7h4M7 5v4"/>'),
+  zoomOut: S('<circle cx="7" cy="7" r="4.6"/><path d="m14 14-3.6-3.6M5 7h4"/>'),
+  mail: S('<rect x="1.8" y="3.3" width="12.4" height="9.4" rx="1.6"/><path d="m2.3 4.2 5.7 4.4 5.7-4.4"/>'),
+  info: S('<circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.9v.1"/>'),
+};
+const MB = {
+  // Name in place of the Apple logo; it opens the site menu (About Me, wallpaper, …)
+  logo: `<span style="display:block;font:700 14px/20px var(--font);color:#fff;letter-spacing:-.01em;white-space:nowrap">Christos Margadji</span>`,
+  cc: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="3" width="13" height="4.4" rx="2.2"/><circle cx="11.9" cy="5.2" r="1.2" fill="currentColor"/><rect x="1.5" y="8.8" width="13" height="4.4" rx="2.2"/><circle cx="4.1" cy="11" r="1.2" fill="currentColor"/></svg>`,
+  wifi: `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 12.6a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM3.9 9.9a5.8 5.8 0 0 1 8.2 0l-1.1 1.1a4.3 4.3 0 0 0-6 0zM1.4 7.3a9.4 9.4 0 0 1 13.2 0l-1.1 1.1a7.9 7.9 0 0 0-11 0zM-.9 4.8a12.6 12.6 0 0 1 17.8 0l-1.1 1.1A11.1 11.1 0 0 0 .2 5.9z" transform="translate(0 -.6) scale(1 .98)"/></svg>`,
+  battery: `<svg viewBox="0 0 26 16" style="width:25px"><rect x="1" y="3.5" width="21" height="9" rx="2.8" fill="none" stroke="currentColor" stroke-opacity=".55"/><rect x="2.6" y="5.1" width="17.8" height="5.8" rx="1.6" fill="currentColor"/><path d="M23.4 6.6v2.8a1.5 1.5 0 0 0 0-2.8z" fill="currentColor" fill-opacity=".55"/></svg>`,
+  search: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.6"/><path d="m14 14-3.7-3.7"/></svg>`,
+};
+const LIGHTS = `<div class="lights">
+  <button class="l-close" aria-label="Close"><svg viewBox="0 0 8 8"><path d="M1.8 1.8 6.2 6.2M6.2 1.8 1.8 6.2" stroke="#7a0b05" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+  <button class="l-min" aria-label="Minimise"><svg viewBox="0 0 8 8"><path d="M1.5 4h5" stroke="#8d5a00" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+  <button class="l-zoom" aria-label="Zoom"><svg viewBox="0 0 8 8"><path d="M2 2.3v3.7h3.7zM6 5.7V2H2.3z" fill="#0a5f12"/></svg></button>
+</div>`;
 
-                </div>
-            </div>
+/* =====================================================================
+   ICON ARTWORK (original drawings in the style of macOS)
+   ===================================================================== */
+/* Every icon is drawn on a 100×100 grid with the macOS proportions:
+   an 80×80 rounded body, a soft top sheen, a thin light rim and a drop shadow (CSS). */
+const IC_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="ic-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="ic-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+  <linearGradient id="g-finder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfeff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient>
+  <linearGradient id="g-term" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a50"/><stop offset="1" stop-color="#1d1d20"/></linearGradient>
+  <linearGradient id="g-mail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0ff"/><stop offset="1" stop-color="#1673f0"/></linearGradient>
+  <linearGradient id="g-white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8ebf0"/></linearGradient>
+  <linearGradient id="g-x" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#000"/></linearGradient>
+  <linearGradient id="g-gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b434c"/><stop offset="1" stop-color="#11161c"/></linearGradient>
+  <linearGradient id="g-li" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a7ad6"/><stop offset="1" stop-color="#0a5fb4"/></linearGradient>
+  <linearGradient id="g-imdb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd43b"/><stop offset="1" stop-color="#f0bb0c"/></linearGradient>
+  <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#cfe9ff"/></linearGradient>
+  <linearGradient id="g-fold-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ea6f2"/><stop offset="1" stop-color="#2f86de"/></linearGradient>
+  <linearGradient id="g-fold-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8d9ff"/><stop offset="1" stop-color="#68b5f7"/></linearGradient>
+  <linearGradient id="g-bin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dde3"/><stop offset=".5" stop-color="#fbfcfd"/><stop offset="1" stop-color="#cdd2d9"/></linearGradient>
+</defs></svg>`;
+document.body.insertAdjacentHTML('afterbegin', IC_DEFS);
 
-            <div class="container">
-                <div class="column1">
-                    <img src="assets/p1.jpg" alt="Project 2">
-                </div>
-                <div class="column2">
-                    <div class="text-content">
-                        <strong>Iterative learning for efficient additive mass production</strong>, 2024, 
-                        <br><em><u>Christos Margadji</u>, Douglas Brion, Sebastian Pattinson.</em><br>
-                        <div class="links">
-                            <a href="https://www.sciencedirect.com/science/article/pii/S2214860424003178">[Article]</a> <a href="assets/papers/Iterative_learning for_efficient_additive_mass_production.pdf" target="_blank">[PDF]</a>
-                        </div>
-                        Material extrusion could enable on-demand production of complex and personalized parts but is limited by low reliability, particularly in higher-volume production. Machine learning-based methods may enhance reliability, but are often themselves insufficiently reliable for use in production. Foundation artificial intelligence models have enabled significant improvements in performance across many tasks. Here, a vision-based control system is reported, coupling active learning and uncertainty awareness with a foundation model to continually learn to build a specific part better. The resulting framework is called Iterative Learning, as it improves performance by learning from its own errors during repeated build cycles of the same part. The iterative learning approach is shown to enable robust error detection and correction while being more space, time and computationally efficient compared to a naive fine-tuning approach. This provides a path showing how foundation models may be adapted to enhance reliability across a wider range of additive manufacturing processes.
-                    </div>
+const svgIcon = inner => `<svg class="appsvg" viewBox="0 0 100 100">${inner}</svg>`;
+const tile = (fill, inner) => svgIcon(`<rect x="10" y="10" width="80" height="80" rx="18.5" fill="${fill}"/>${inner}
+  <rect x="10" y="10" width="80" height="80" rx="18.5" fill="url(#ic-sheen)"/>
+  <rect x="10.5" y="10.5" width="79" height="79" rx="18" fill="none" stroke="url(#ic-rim)" stroke-width="1"/>`);
 
-                </div>
-            </div>
+const FOLDER_GLYPH = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M2 14a6 6 0 0 1 6-6h19.5a6 6 0 0 1 4.4 1.9l3.6 3.9H76a6 6 0 0 1 6 6V62H2z" fill="url(#g-fold-back)"/>
+  <rect x="0" y="20" width="84" height="48" rx="6.5" fill="url(#g-fold-front)"/>
+  <rect x="0.8" y="20.8" width="82.4" height="46.4" rx="5.8" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/></g>`;
 
-            <div class="container">
-                <div class="column1">
-                    <img src="assets/p2.jpg" alt="Project 3">
-                </div>
-                <div class="column2">
-                    <div class="text-content">
-                        <strong>Physics-informed neural networks in additive manufacturing</strong>, 2022,
-                        <br><em><u>Christos Margadji</u>, Andrew Davison, Paul Hooper.</em><br>
-                        <div class="links">
-                            <a href="assets/papers/Physics_informed_Neural_Networks_in_Additive_Manufacturing.pdf" target="_blank">[PDF]</a>
-                        </div>
-                        Laser Powder Bed Fusion is revolutionising the space and defence industries. However, its multi-physics and non-deterministic nature often render the process unstable, leading to inconsistencies in the quality of manufactured parts. Computer vision and Machine Learning can provide in-situ monitoring for flaw detection, but real-time flaw localisation remains intractable. The industry is shifting towards digital twins, that should enable further understanding of the system’s dynamics for physics-informed decisions. One of the main pillars of DT are mechanistic models, frequently expressed by partial differential equations (PDE) and traditionally solved using finite methods. This forms a bottleneck: Given the fractal resolutions needed for multi-physics LPBF modelling, prohibitive solving times are required. In this report, a parameterised Physics-informed Neural Network (PINN) is trained without any data and in a self-supervised manner to approximate the heat diffusion PDE in the context of an LPBF setup. During inference it can instantly predict thermal profiles (3D structure) and steady-state melt pool characteristics (length, width, depth, area, volume) for any combination of laser focus, power and velocity. Other use cases are also discussed. The model takes into consideration the non-linear thermal-dependent properties of the assumed material, that being 316L stainless-steel. Its reliability is verified by comparing its outputs with theoretical ground-truth data.
-                    </div>
-                   
-                </div>
-            </div>
+const FOLDER_SVG = `<svg class="docsvg" viewBox="0 0 100 100">${FOLDER_GLYPH(8, 14, 1)}</svg>`;
+const TRASH_SVG = `<svg class="docsvg" viewBox="0 0 100 100">
+  <path d="M22 22h56l-5.2 63.5a5 5 0 0 1-5 4.5H32.2a5 5 0 0 1-5-4.5z" fill="url(#g-bin)" stroke="#9ea4ad" stroke-width=".8"/>
+  <g stroke="#b4bac3" stroke-width="1.6" stroke-linecap="round" opacity=".8">
+    <path d="M35 32l1.8 50M42.5 32l.6 50M50 32v50M57.5 32l-.6 50M65 32l-1.8 50"/></g>
+  <ellipse cx="50" cy="22" rx="29" ry="5.2" fill="#f3f5f8" stroke="#99a0aa" stroke-width=".8"/>
+  <ellipse cx="50" cy="22.6" rx="24" ry="3.2" fill="#c7ccd3"/></svg>`;
 
-            <div class="container">
-                <div class="column1">
-                    <img src="assets/p3.jpg" alt="Project 4">
-                </div>
-                <div class="column2">
-                    <div class="text-content">
-                    <strong>Characterising nanoparticle emissions released from 3D printing</strong>, 2021,
-                    <br><em><u>Christos Margadji</u>, Omid Doustdar, Jose Herreros.</em><br>
-                    Molten material used for heat-assisted material extrusion undergoes thermal decomposition, in the process releasing airborne particles that may be toxic for humans. We evaluate the particle number concentrations formed within the build chamber during printing with various materials, using a scanning mobility particle sizer and a custom-made isokinetic sampling probe. The effect of multi-material printing has also been investigated, while also assessing the effectiveness of the proposed particle mitigation solution. The thermal profile of the selected materials was also obtained using a TGA.  The results indicate that while specific materials are widely regarded as dangerous to work with, there are other less known, yet more volatile, that can cause up to six times higher particle concentrations. It is also evident that while Mono-Extrusion print emissions reach their peak during the warm-up phase, Dual-Extrusion prints release emissions at a steady-state magnitude near that very same peak throughout the whole print. The filter was found to be effective; however, the ventilation of the system inadequate. In general, the study suggests that more research should be put into the emissions of all available materials before reaching the public and that more intense abatement methods should be implemented.
-                    </div>
-                    <div class="links">
-                    </div>
-                </div>
-            </div>
-        </section>
+const BRAND = {
+  x:       tile('url(#g-x)', `<g transform="translate(29 29) scale(1.75)"><path fill="#fff" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></g>`),
+  github:  tile('url(#g-gh)', `<g transform="translate(25 25) scale(2.083)"><path fill="#fff" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></g>`),
+  linkedin: tile('url(#g-li)', `<g fill="#fff"><circle cx="34.5" cy="33.5" r="5.6"/><rect x="29.6" y="43.5" width="9.8" height="30" rx="1.2"/>
+    <path d="M46 43.5h9.4v4.4c1.8-3 5.2-5.2 10-5.2 7.4 0 10.6 4.6 10.6 12.2v18.6h-9.8V57c0-3.8-1.4-6-4.8-6-3.6 0-6 2.4-6 6.8v15.7H46z"/></g>`),
+  scholar: tile('url(#g-white)', `<g transform="translate(24 24) scale(2.17)"><path fill="#4285f4" d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269z"/><path fill="#a0c3ff" d="M12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></g>`),
+  imdb:    tile('url(#g-imdb)', `<text x="50" y="61" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-weight="900" font-size="29" letter-spacing="-.5" fill="#000">IMDb</text>`),
+};
 
-    <footer>
-        &copy; 2023 Christos Margadji, <a href="https://cemag1.github.io" style="color: blue;">cemag1.github.io</a>
-    </footer>
+const APPS = {
+  finder:   { name: 'Finder',   art: tile('url(#g-finder)', FOLDER_GLYPH(25, 27, .6)) },
+  terminal: { name: 'Terminal', art: tile('url(#g-term)', `<rect x="17" y="19" width="66" height="54" rx="7" fill="#0c0c0d" stroke="#fff" stroke-opacity=".1"/>
+    <text x="24" y="42" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-weight="700" font-size="17" fill="#f2f2f2">&gt;_</text>`) },
+  preview:  { name: 'Preview',  art: tile('url(#g-white)', `<rect x="22" y="24" width="46" height="54" rx="3" fill="#fff" stroke="#c4c9d1" transform="rotate(-9 45 51)"/>
+    <rect x="30" y="22" width="46" height="56" rx="3" fill="#fff" stroke="#c4c9d1"/>
+    <rect x="34" y="26" width="38" height="30" rx="1.5" fill="url(#g-sky)"/><circle cx="63" cy="33" r="3.6" fill="#ffd34d"/>
+    <path d="M34 56l11-12 8 8 6-5 13 9z" fill="#3aa35a"/><path d="M36 63h34M36 69h24" stroke="#c9ced6" stroke-width="2.4" stroke-linecap="round"/>`) },
+  textedit: { name: 'TextEdit', art: tile('url(#g-white)', `<rect x="27" y="20" width="46" height="60" rx="3" fill="#fff" stroke="#c4c9d1"/>
+    <text x="33" y="40" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="700" fill="#2b2b2e">Aa</text>
+    <path d="M33 50h34M33 57h34M33 64h34M33 71h22" stroke="#c9ced6" stroke-width="2.4" stroke-linecap="round"/>`) },
+  maps:     { name: 'Maps',     art: svgIcon('<image href="assets/dock/maps.webp" width="100" height="100"/>') },
+  mail:     { name: 'Mail',     art: tile('url(#g-mail)', `<rect x="22" y="31" width="56" height="39" rx="5" fill="#fff"/>
+    <path d="M24 70l19-17M76 70 57 53" stroke="#dbe8fb" stroke-width="2"/>
+    <path d="M23.5 33.5 50 54l26.5-20.5" fill="none" stroke="#1a78ef" stroke-width="2.6" stroke-linejoin="round"/>`) },
+};
+const brandArt = L => L.img ? svgIcon(`<image href="${L.img}" width="100" height="100"/>`) : BRAND[L.art];
+// Standalone copies of the icons as image URLs, for components that take <img> sources
+// (the React dock): each file carries its own copy of the shared gradients.
+const IC_DEFS_INNER = IC_DEFS.match(/<defs>[\s\S]*<\/defs>/)[0];
+const iconURL = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  svg.replace(/<svg class="[^"]*" viewBox="0 0 100 100">/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${IC_DEFS_INNER}`));
+const ALIAS = `<span class="alias"><svg viewBox="0 0 12 12"><path d="M3.6 8.4 8 4M4.9 3.6H8.4v3.5" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+const pageLines = (top, n) => `<span class="ln" style="top:${top}%">${'<i class="t"></i>' + '<i></i>'.repeat(n)}</span>`;
 
-    </main>
+function icon(node, sz = 64) {
+  let art = '';
+  switch (node.icon) {
+    case 'folder': art = FOLDER_SVG; break;
+    case 'trash':  art = TRASH_SVG; break;
+    case 'cv':     art = `<span class="pg"><img class="full" src="${node.thumb}" alt="" draggable="false"></span>`; break;
+    case 'paper':  art = node.thumb ? `<span class="pg"><img class="fig" src="${node.thumb}" alt="" loading="lazy" draggable="false">${pageLines(54, 5)}</span>`
+                                    : `<span class="pg fold">${pageLines(16, 4)}<span class="badge">PDF</span></span>`; break;
+    case 'txt':    art = `<span class="pg fold">${pageLines(16, 8)}</span>`; break;
+    case 'html':   art = `<span class="pg fold">${pageLines(16, 4)}<span class="badge">HTML</span></span>`; break;
+    case 'image':  art = `<img class="imgt" src="${node.thumb}" alt="" draggable="false">`; break;
+    case 'link':   art = brandArt(LINKS[node.link]) + ALIAS; break;
+    case 'app':    art = APPS[node.app].art + (node.alias ? ALIAS : ''); break;
+  }
+  return `<span class="ico" style="--sz:${typeof sz === 'number' ? sz + 'px' : sz}">${art}</span>`;
+}
 
-    <script>
-        // Function to generate a random RGB color
-        function getRandomColor() {
-            const r = Math.floor(Math.random() * 256);
-            const g = Math.floor(Math.random() * 256);
-            const b = Math.floor(Math.random() * 256);
-            return `rgba(${r}, ${g}, ${b}, 0.5)`;
-        }
+/* =====================================================================
+   FILE MODEL (shared by Desktop, Finder, Spotlight, Terminal)
+   ===================================================================== */
+const N = {};
+const add = (id, o) => (N[id] = { id, ...o });
+const BIN = () => '<span class="c-d">(binary file — try </span>open<span class="c-d"> instead)</span>';
 
-        // Initialize canvas
-        const canvas = document.getElementById('backgroundCanvas');
-        const ctx = canvas.getContext('2d');
+add('cv',    { name: 'my_cv_2026.pdf', kind: 'PDF Document', icon: 'cv', thumb: 'assets/thumb_cv.jpg', src: 'assets/CV.pdf', type: 'pdf', open: () => openPreview(N.cv), cat: BIN });
+add('about', { name: 'about_me.txt', kind: 'Plain Text', icon: 'txt', html: ABOUT_HTML, open: () => openTextEdit(), cat: () => esc(aboutText()) });
+WORK.past.filter(w => w.file).forEach(w => add(w.id, {
+  name: w.file, kind: 'Plain Text', icon: 'txt', html: w.html, open() { openTextEdit(this); }, cat: () => esc(htmlText(w.html)),
+}));
+add('hello', { name: 'hello_world.png', kind: 'PNG image', icon: 'image', thumb: 'assets/thumb_teaser.png', src: 'assets/teaser-pic.png', type: 'img', open: () => openPreview(N.hello), cat: BIN });
+add('nirgif',{ name: 'neural_fields.gif', kind: 'GIF image', icon: 'image', thumb: 'assets/thumb_nir.jpg', src: 'assets/NIR.gif', type: 'img', open: () => openPreview(N.nirgif), cat: BIN });
+add('meWater',{ name: 'me_waterfall.webp', kind: 'WebP image', icon: 'image', thumb: 'assets/thumb_me_waterfall.jpg', src: 'assets/me_waterfall.webp', type: 'img', pw: 600, ph: 660, open: () => openPreview(N.meWater), cat: BIN });
+add('meHw',  { name: 'me_hardware.webp', kind: 'WebP image', icon: 'image', thumb: 'assets/thumb_me_hardware.jpg', src: 'assets/me_hardware.webp', type: 'img', pw: 560, ph: 820, open: () => openPreview(N.meHw), cat: BIN });
+add('term',  { name: 'Terminal', kind: 'Alias', icon: 'app', app: 'terminal', alias: true, open: () => openTerminal() });
+add('old',   { name: 'old_website.html', kind: 'HTML document', icon: 'html', open: () => window.open('old.html', '_blank', 'noopener'), cat: () => 'the 2023 version of this site — try <span class="c-y">open</span>' });
+PAPERS.forEach(p => add('p-' + p.id, {
+  name: p.file, kind: 'PDF Document', icon: 'paper', thumb: p.thumb || p.img, paper: p, date: String(p.year),
+  open() { openQuickLook(this); },
+  cat: () => `<span class="c-w">${esc(p.title)}</span>\n<span class="c-d">${p.venue ? esc(p.venue) + ' · ' : ''}${p.year} · ${esc(p.authors.replace(/<[^>]+>/g, ''))}</span>\n` +
+    (p.links.length ? p.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">[${t}]</a>`).join(' ') + '\n' : '') + `\n${esc(p.abstract)}`,
+}));
+Object.entries(LINKS).forEach(([k, L]) => add('l-' + k, {
+  name: L.name, kind: 'Web Link', icon: 'link', link: k, url: L.url,
+  open: () => openLink(k), cat: () => `<a href="${L.url}" target="_blank" rel="noopener">${esc(L.url)}</a>`,
+}));
+add('papers',  { name: 'Academic Manuscripts', kind: 'Folder', icon: 'folder', children: PAPERS.map(p => N['p-' + p.id]), open: () => openFinder('papers') });
+add('links',   { name: 'Links', kind: 'Folder', icon: 'folder', children: Object.keys(LINKS).map(k => N['l-' + k]), open: () => openFinder('links') });
+add('projects',{ name: 'Personal Projects', kind: 'Folder', icon: 'folder', children: [N.hello], open: () => openFinder('projects') });
+add('pictures',{ name: 'Pictures', kind: 'Folder', icon: 'folder', children: [N.meWater, N.meHw, N.hello, N.nirgif], open: () => openFinder('pictures') });
+add('trash',   { name: 'Trash', kind: 'Folder', icon: 'trash', children: [N.old], open: () => openFinder('trash') });
+add('desktop', { name: 'Desktop', kind: 'Folder', icon: 'folder', open: () => openFinder('desktop'),
+  children: [N.cv, N.papers, N.projects, N.about, ...WORK.past.filter(w => w.file).map(w => N[w.id]), N.meWater, N.meHw, N.term, N['l-twitter'], N['l-linkedin'], N['l-scholar'], N['l-github'], N['l-imdb'], N['l-matta']] });
 
-        // Set canvas size
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+const htmlText = h => h.replace(/<br>\s*/g, '\n').replace(/<\/(p|h2|div)>\s*/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')
+  .split('\n').map(l => l.trim().replace(/\s+/g, ' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+const aboutText = () => htmlText(ABOUT_HTML);
 
-        // Fill the canvas with a random color
-        const backgroundColor = getRandomColor();
-        document.body.style.backgroundColor = backgroundColor;
+function openLink(k) { window.open(LINKS[k].url, '_blank', 'noopener'); }
+function openMail() { location.href = 'mailto:' + ['cm2161', 'cam.ac.uk'].join('@'); }
 
-        ctx.fillStyle = `rgba(0, 0, 0, 0)`;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+/* =====================================================================
+   WINDOW MANAGER
+   ===================================================================== */
+let zTop = 10, cascade = 0, activeApp = 'finder';
+const wins = new Map();   // key -> { el, app, title, key }
 
-        // Variables for drawing
-        let drawing = true ;
-        let lastX, lastY;
+function makeWindow({ key, app, title, w = 640, h = 460, cls = '', html, x, y }) {
+  if (wins.has(key)) { const W = wins.get(key); restore(W); focusWin(W); return W; }
+  const el = document.createElement('section');
+  el.className = `window ${cls}`;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', title);
+  el.innerHTML = html;
+  const top = 40, bottom = innerHeight - 98;
+  const W = Math.min(w, innerWidth - 24), H = Math.min(h, bottom - top);
+  const off = (cascade++ % 7) * 24;
+  el.style.width = W + 'px'; el.style.height = H + 'px';
+  el.style.left = (x ?? Math.max(12, (innerWidth - W) / 2 - 80 + off)) + 'px';
+  el.style.top = (y ?? Math.max(top, Math.min(bottom - H, top + innerHeight * .06 + off))) + 'px';
+  document.body.appendChild(el);
+  const win = { el, app, title, key };
+  wins.set(key, win);
 
-        // Draw on the canvas
-        canvas.addEventListener('mousemove', (e) => {
-            if (drawing) {
-                const x = e.clientX;
-                const y = e.clientY;
-                ctx.beginPath();
-                ctx.moveTo(lastX, lastY);
-                ctx.lineTo(x, y);
-                ctx.strokeStyle = 'black'; // Set the drawing color
-                ctx.lineWidth = 5; // Set the line width
-                ctx.stroke();
-                lastX = x;
-                lastY = y;
-            }
-        });
+  el.addEventListener('pointerdown', () => focusWin(win), true);
+  $$('.l-close', el).forEach(b => b.addEventListener('click', e => { e.stopPropagation(); closeWin(win); }));
+  $$('.l-min', el).forEach(b => b.addEventListener('click', e => { e.stopPropagation(); minimize(win); }));
+  $$('.l-zoom', el).forEach(b => b.addEventListener('click', e => { e.stopPropagation(); zoom(win); }));
 
-        // Adjust canvas size on window resize
-        window.onresize = function() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            ctx.fillStyle = `rgba(0, 0, 0, 0)`;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-        };
-        window.onload = function() {
-        const images = document.querySelectorAll('img');
-            images.forEach(img => {
-                img.style.border = `2px solid ${backgroundColor}`;
-            });
-        };
-    </script>
+  // drag by toolbar / sidebar background
+  $$('[data-drag]', el).forEach(h => {
+    let d = null;
+    h.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button, input, a, .sb-i') || isSmall()) return;
+      d = { x: e.clientX - el.offsetLeft, y: e.clientY - el.offsetTop };
+      h.setPointerCapture(e.pointerId);
+    });
+    h.addEventListener('pointermove', e => {
+      if (!d) return;
+      if (el.classList.contains('zoomed')) { el.classList.remove('zoomed'); }
+      el.style.left = Math.max(-el.offsetWidth + 100, Math.min(innerWidth - 100, e.clientX - d.x)) + 'px';
+      el.style.top = Math.max(24, Math.min(innerHeight - 60, e.clientY - d.y)) + 'px';
+    });
+    h.addEventListener('pointerup', () => d = null);
+    h.addEventListener('dblclick', e => { if (!e.target.closest('button, input, a, .sb-i')) zoom(win); });
+  });
+  focusWin(win);
+  renderDock();
+  return win;
+}
 
+function focusWin(win) {
+  if (!win) return setActive(null);
+  win.el.style.zIndex = ++zTop;
+  setActive(win);
+}
+function setActive(win) {
+  wins.forEach(w => w.el.classList.toggle('inactive', w !== win));
+  const app = win ? win.app : 'finder';
+  if (app !== activeApp) { activeApp = app; renderMenubar(); }
+}
+function topWin() {
+  return [...wins.values()].filter(w => w.el.style.display !== 'none').sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
+}
+function closeWin(win) {
+  if (!win || !wins.has(win.key)) return;
+  wins.delete(win.key);
+  win.el.classList.add('closing');
+  setTimeout(() => win.el.remove(), 160);
+  focusWin(topWin());
+  renderDock();
+}
+function minimize(win) { win.el.style.display = 'none'; focusWin(topWin()); }
+function restore(win) { if (win.el.style.display === 'none') { win.el.style.display = ''; win.el.style.animation = 'none'; void win.el.offsetWidth; win.el.style.animation = ''; } }
+// A maximised window fills the screen's width, from the menu bar down to just above the dock.
+function zoomRect() {
+  const top = $('#menubar').getBoundingClientRect().bottom;
+  const dockTop = $('#dock').getBoundingClientRect().top || innerHeight - 84;
+  return { left: '0px', top: top + 'px', width: innerWidth + 'px', height: Math.max(200, dockTop - 6 - top) + 'px' };
+}
+addEventListener('resize', () => wins.forEach(w => { if (w.el.classList.contains('zoomed')) Object.assign(w.el.style, zoomRect()); }));
+function zoom(win) {
+  const el = win.el;
+  if (el.classList.toggle('zoomed')) {
+    win.prev = { l: el.style.left, t: el.style.top, w: el.style.width, h: el.style.height };
+    Object.assign(el.style, zoomRect());
+  } else if (win.prev) {
+    Object.assign(el.style, { left: win.prev.l, top: win.prev.t, width: win.prev.w, height: win.prev.h });
+  }
+}
+function appWindows(app) { return [...wins.values()].filter(w => w.app === app); }
+function activateApp(app) {
+  const ws = appWindows(app);
+  if (!ws.length) return false;
+  ws.forEach(restore);
+  focusWin(ws.sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]);
+  return true;
+}
+
+/* ---------------- Finder ---------------- */
+const SIDEBAR = [
+  ['Favourites', [['desktop', 'desktop'], ['papers', 'folder'], ['projects', 'folder'], ['links', 'link'], ['pictures', 'photo']]],
+  ['Locations', [['trash', 'trash']]],
+];
+function openFinder(folder = 'desktop') {
+  const existing = wins.get('finder');
+  if (existing) { restore(existing); focusWin(existing); existing.go(folder); return existing; }
+  const win = makeWindow({
+    key: 'finder', app: 'finder', title: 'Finder', cls: 'finder', w: 820, h: 500,
+    html: `
+      <aside class="sidebar" data-drag>${LIGHTS}
+        ${SIDEBAR.map(([h, items]) => `<div class="sb-h">${h}</div>` + items.map(([id, sym]) =>
+          `<button class="sb-i" data-go="${id}">${SYM[sym]}<span>${N[id].name}</span></button>`).join('')).join('')}
+      </aside>
+      <div class="fmain">
+        <header class="toolbar" data-drag>
+          <span class="sm-lights">${LIGHTS}</span>
+          <div class="cap nav"><button data-a="back" aria-label="Back">${SYM.back}</button><button data-a="fwd" aria-label="Forward">${SYM.fwd}</button></div>
+          <div class="ttl"></div>
+          <div class="spacer"></div>
+          <div class="cap view"><button data-v="icon" aria-label="Icons">${SYM.grid}</button><button data-v="list" aria-label="List">${SYM.list}</button></div>
+          <label class="cap search">${SYM.search}<input placeholder="Search" aria-label="Search"></label>
+        </header>
+        <div class="wbody"></div>
+      </div>`,
+  });
+  const el = win.el, body = $('.wbody', el);
+  const st = { hist: [], i: -1, view: store.get('finder.view', 'icon'), q: '' };
+  win.go = (id, push = true) => {
+    if (push) { st.hist = st.hist.slice(0, st.i + 1); st.hist.push(id); st.i = st.hist.length - 1; }
+    st.q = ''; $('.cap.search input', el).value = '';
+    render();
+  };
+  const cur = () => N[st.hist[st.i]];
+  function render() {
+    const f = cur();
+    $('.ttl', el).textContent = f.name;
+    win.title = f.name; el.setAttribute('aria-label', f.name);
+    $$('.sb-i', el).forEach(b => b.classList.toggle('on', b.dataset.go === f.id));
+    $('[data-a=back]', el).disabled = st.i <= 0;
+    $('[data-a=fwd]', el).disabled = st.i >= st.hist.length - 1;
+    $$('[data-v]', el).forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
+    const items = f.children.filter(n => n.name.toLowerCase().includes(st.q.toLowerCase()));
+    if (!items.length) { body.innerHTML = `<div class="empty">${st.q ? 'No results' : 'This folder is empty'}</div>`; return; }
+    if (st.view === 'list') {
+      body.innerHTML = `<table class="flist"><thead><tr><th>Name</th><th>Date</th><th>Kind</th></tr></thead><tbody>${items.map(n =>
+        `<tr class="fitem-row" data-id="${n.id}"><td>${icon(n, 20)}<span>${esc(n.name)}</span></td><td class="dim">${n.date || '—'}</td><td class="dim">${n.kind}</td></tr>`).join('')}</tbody></table>`;
+    } else {
+      body.innerHTML = `<div class="fgrid">${items.map(n =>
+        `<div class="fitem" data-id="${n.id}" tabindex="0">${icon(n, 64)}<span class="lbl">${esc(n.name)}</span></div>`).join('')}</div>`;
+    }
+    $$('[data-id]', body).forEach(it => {
+      const n = N[it.dataset.id];
+      it.addEventListener('pointerdown', () => { $$('[data-id]', body).forEach(x => x.classList.toggle('sel', x === it)); selection = [n]; });
+      it.addEventListener('dblclick', () => openNode(n, win));
+      it.addEventListener('pointerup', e => { if (e.pointerType === 'touch') openNode(n, win); });
+    });
+  }
+  function openNode(n, w) { if (n.children) w.go(n.id); else n.open(); }
+  $$('.sb-i', el).forEach(b => b.addEventListener('click', () => win.go(b.dataset.go)));
+  $('[data-a=back]', el).addEventListener('click', () => { if (st.i > 0) { st.i--; render(); } });
+  $('[data-a=fwd]', el).addEventListener('click', () => { if (st.i < st.hist.length - 1) { st.i++; render(); } });
+  $$('[data-v]', el).forEach(b => b.addEventListener('click', () => { st.view = b.dataset.v; store.set('finder.view', st.view); render(); }));
+  $('.cap.search input', el).addEventListener('input', e => { st.q = e.target.value; render(); });
+  win.setView = v => { st.view = v; store.set('finder.view', v); render(); };
+  body.addEventListener('pointerdown', e => { if (!e.target.closest('[data-id]')) { $$('[data-id]', body).forEach(x => x.classList.remove('sel')); selection = []; } });
+  win.go(folder);
+  return win;
+}
+
+/* ---------------- Quick Look (papers) ---------------- */
+function openQuickLook(node) {
+  const old = wins.get('ql'); if (old) { wins.delete('ql'); old.el.remove(); }
+  const p = node.paper;
+  let body, actions = '';
+  if (p) {
+    const links = p.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join(' &nbsp;·&nbsp; ');
+    body = `<article class="doc">${p.img ? `<img class="hero" src="${p.img}" alt="">` : ''}
+      <h2>${p.title}</h2><div class="meta">${p.venue ? `<i>${esc(p.venue)}</i> · ` : ''}${p.year} · ${p.authors}</div>
+      ${links ? `<p>${links}</p>` : ''}<p>${p.abstract}</p></article>`;
+    if (p.links.length) actions = `<div class="cap txt"><button data-open="${p.links[0][1]}">Open in ${p.links[0][0]} ${SYM.ext}</button></div>`;
+  } else if (node.type === 'img') body = `<div style="display:grid;place-items:center;height:100%;padding:20px"><img src="${node.src}" alt="" style="max-width:100%;max-height:100%"></div>`;
+  else if (node.type === 'pdf') body = `<iframe src="${node.src}" style="width:100%;height:100%;border:0" title="${esc(node.name)}"></iframe>`;
+  else if (node.id === 'about') body = `<div class="doc" style="padding-top:20px">${ABOUT_HTML}</div>`;
+  else body = `<div class="empty">${icon(node, 128)}<p>${esc(node.name)}<br>${node.kind}${node.url ? '<br>' + esc(node.url) : ''}</p></div>`;
+  const win = makeWindow({
+    key: 'ql', app: 'finder', title: node.name, cls: 'ql', w: p ? 720 : 760, h: p ? 640 : 560,
+    html: `<header class="toolbar" data-drag style="position:relative">${LIGHTS}<div class="spacer"></div><div class="center">${esc(node.name)}</div>${actions}</header><div class="wbody">${body}</div>`,
+  });
+  const b = $('[data-open]', win.el);
+  if (b) b.addEventListener('click', () => window.open(b.dataset.open, '_blank', 'noopener'));
+}
+
+/* ---------------- Preview ---------------- */
+function openPreview(node) {
+  if (node.type === 'pdf' && isSmall()) return window.open(node.src, '_blank', 'noopener');
+  const sub = node.type === 'pdf' ? 'PDF Document' : node.kind;
+  const win = makeWindow({
+    key: 'pv:' + node.id, app: 'preview', title: node.name, cls: 'preview', w: node.pw || (node.type === 'pdf' ? 760 : 720), h: node.ph || (node.type === 'pdf' ? 900 : 560),
+    html: `<header class="toolbar" data-drag>${LIGHTS}<div class="ttl" style="margin-left:8px">${esc(node.name)}<small>${sub}</small></div><div class="spacer"></div>
+      <div class="cap"><button data-a="share" aria-label="Open in new tab">${SYM.share}</button><button data-a="ext" aria-label="Open in new tab">${SYM.ext}</button></div></header>
+      <div class="wbody">${node.type === 'pdf' ? `<iframe src="${node.src}#view=FitH" title="${esc(node.name)}"></iframe>` : `<img src="${node.src}" alt="${esc(node.name)}">`}</div>`,
+  });
+  $$('[data-a]', win.el).forEach(b => b.addEventListener('click', () => window.open(node.src, '_blank', 'noopener')));
+}
+
+/* ---------------- TextEdit ---------------- */
+function openTextEdit(node = N.about) {
+  makeWindow({
+    key: node.id, app: 'textedit', title: node.name, cls: 'textedit', w: 640, h: node === N.about ? 560 : 420,
+    html: `<header class="toolbar" data-drag style="position:relative;height:44px">${LIGHTS}<div class="center">${esc(node.name)}</div></header><div class="wbody"><div class="doc">${node.html}</div></div>`,
+  });
+}
+
+/* ---------------- Maps ----------------
+   Countries visited (VISITED in assets/content.js) on a world map (assets/world.js, Web Mercator
+   like Apple Maps). Drag or two-finger scroll to pan, pinch / wheel / double-click to zoom. */
+const HOUSE = '<svg class="home" viewBox="0 0 16 16" role="img" aria-label="Home"><title>Home</title><path fill="currentColor" d="M8 1.6 1.2 7.4a.6.6 0 0 0 .8.9l.9-.7v5.8c0 .6.5 1.1 1.1 1.1h2.6v-3.6c0-.4.3-.7.7-.7h1.4c.4 0 .7.3.7.7v3.6H12c.6 0 1.1-.5 1.1-1.1V7.6l.9.7a.6.6 0 0 0 .8-.9z"/></svg>';
+const GLOBE = S('<circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c1.8 1.9 2.6 3.9 2.6 6.2S9.8 12.3 8 14.2M8 1.8C6.2 3.7 5.4 5.7 5.4 8s.8 4.3 2.6 6.2"/>');
+async function openMaps(focus) {
+  const existing = wins.get('maps');
+  if (existing) { restore(existing); focusWin(existing); if (focus) existing.show?.(focus); return existing; }
+  const win = makeWindow({
+    key: 'maps', app: 'maps', title: 'Maps', cls: 'maps', w: 1000, h: 620,
+    html: `
+      <div class="map-view"><div class="map-load">Loading map…</div></div>
+      <aside class="map-side map-glass" data-drag>${LIGHTS}
+        <label class="cap search">${SYM.search}<input placeholder="Search Maps" aria-label="Search countries" spellcheck="false"></label>
+        <div class="map-sum"></div>
+        <div class="map-list"></div>
+      </aside>
+      <div class="map-ctl">
+        <div class="grp map-glass"><button data-z="1.6" aria-label="Zoom in">+</button><button data-z="0.625" aria-label="Zoom out">−</button></div>
+        <div class="grp map-glass"><button data-world aria-label="Show the whole world" title="Whole world">${GLOBE}</button></div>
+      </div>
+      <div class="map-card map-glass" hidden></div>
+      <div class="map-attr">Natural Earth</div>`,
+  });
+  const el = win.el, view = $('.map-view', el), list = $('.map-list', el), input = $('.map-side input', el), card = $('.map-card', el);
+  let W;
+  try { W = await loadWorld(); } catch { $('.map-load', view).textContent = 'Couldn’t load the map.'; return win; }
+  if (!wins.has('maps')) return;   // closed while loading
+
+  const seen = visitedNames(), code = Object.fromEntries(VISITED.map(([n, c]) => [n, c]));
+  const regions = Object.fromEntries(VISITED.filter(v => v[2]?.length).map(([n, , r]) => [n, r]));
+  const inWorld = new Set(W.countries.map(c => c.name));
+  const places = [...W.countries.map(c => ({ ...c, big: true })),
+    ...W.small.filter(m => !inWorld.has(m.name)).map(m => ({ ...m, b: [m.c[0] - 6, m.c[1] - 6, m.c[0] + 6, m.c[1] + 6] }))];
+  const byName = Object.fromEntries(places.map(p => [p.name, p]));
+  view.innerHTML = `<canvas role="img" aria-label="World map"></canvas><div class="map-tip" hidden></div>`;
+  const cv = $('canvas', view), g = cv.getContext('2d'), tip = $('.map-tip', view);
+
+  // ---- outlines. Level 0 (assets/world.js) is always there; levels 1 and 2 are far more detailed
+  // and load per country, only for the countries on screen, once you zoom in far enough to see it.
+  // p[level]: a Path2D once loaded; undefined: not asked for yet; false: loading; null: none
+  const shapes = W.countries.map(c => ({ c, v: seen.has(c.name), p: [c.d ? new Path2D(c.d) : null, undefined, undefined] }))
+    .sort((x, y) => x.v - y.v);   // visited ones drawn on top
+  const levelFor = s => s > 1 ? 0 : s > .1 ? 1 : 2;   // s: map units per CSS pixel
+  const pathOf = (sh, L) => { for (const k of L ? [L, 3 - L, 0] : [0]) if (sh.p[k]) return sh.p[k]; return null; };
+  let loading = 0, queue = [];
+  function pump() {
+    while (loading < 6 && queue.length) {
+      const [sh, L] = queue.shift();
+      if (sh.p[L] !== undefined) continue;
+      sh.p[L] = false; loading++;
+      fetch(`assets/map/${L}/${sh.c.slug}.json`).then(res => res.ok ? res.json() : null)
+        .then(j => { sh.p[L] = j ? new Path2D(j.d) : null; }, () => { sh.p[L] = undefined; })
+        .finally(() => { loading--; draw(); pump(); });
+    }
+  }
+  function fetchVisible() {
+    const L = levelFor(cam.s), vb = viewBox();
+    if (!L || !wins.has('maps')) return;
+    const d = b => Math.hypot((b[0] + b[2]) / 2 - cam.cx, (b[1] + b[3]) / 2 - cam.cy);
+    queue = shapes.filter(sh => sh.p[L] === undefined && onScreen(sh.c.bb, vb) && (sh.c.bb[2] - sh.c.bb[0]) / cam.s > 2)
+      .sort((x, y) => d(x.c.bb) - d(y.c.bb)).map(sh => [sh, L]);
+    pump();
+  }
+
+  // ---- camera: centre (cx, cy) in map units, s = map units per screen pixel
+  const cam = { cx: W.w / 2, cy: W.h / 2, s: 1 };
+  const box = () => ({ w: view.clientWidth || 1, h: view.clientHeight || 1 });
+  const sideW = () => $('.map-side', el).offsetWidth + 16;
+  const maxS = () => { const { w, h } = box(); return Math.max(W.w / Math.max(200, w - sideW()), W.h / h) * 1.15; };
+  const clamp = () => {
+    cam.s = Math.min(maxS(), Math.max(minS(), cam.s));
+    cam.cx = Math.min(W.w, Math.max(0, cam.cx)); cam.cy = Math.min(W.h, Math.max(0, cam.cy));
+  };
+  const minS = () => 8 / Math.max(120, box().w - sideW());   // closest zoom: ~1.5° across
+  const viewBox = () => { const { w, h } = box(); return [cam.cx - w * cam.s / 2, cam.cy - h * cam.s / 2, cam.cx + w * cam.s / 2, cam.cy + h * cam.s / 2]; };
+  const onScreen = (b, v) => b[2] > v[0] && b[0] < v[2] && b[3] > v[1] && b[1] < v[3];
+  const dpr = () => devicePixelRatio || 1;
+  const toMap = () => g.setTransform(dpr() / cam.s, 0, 0, dpr() / cam.s, (box().w / 2 - cam.cx / cam.s) * dpr(), (box().h / 2 - cam.cy / cam.s) * dpr());
+  let hover = null, selected = null, frame = 0, detailTimer = 0;
+  const draw = () => { frame ||= requestAnimationFrame(render); };
+  function render() {
+    cancelAnimationFrame(frame); frame = 0;
+    clamp();
+    const { w, h } = box(), k = dpr();
+    if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    toMap(); g.lineJoin = 'round';
+    const vb = viewBox(), L = levelFor(cam.s);
+    let sel = null;
+    for (const sh of shapes) {
+      const b = sh.c.bb;
+      if (!onScreen(b, vb)) continue;
+      const path = pathOf(sh, L);
+      if (!path) continue;
+      const hov = hover === sh.c.name;
+      g.fillStyle = sh.v ? (hov ? '#f2643f' : '#ff7a5c') : (hov ? '#e9e4d8' : '#f4f1ea');
+      g.fill(path, 'evenodd');
+      g.strokeStyle = sh.v ? '#fff4ef' : '#fff'; g.lineWidth = .8 * cam.s; g.stroke(path);
+      if (selected === sh.c.name) sel = path;
+    }
+    if (sel) { g.strokeStyle = '#1d1d1f'; g.lineWidth = 1.4 * cam.s; g.stroke(sel); }
+    clearTimeout(detailTimer);
+    if (L) detailTimer = setTimeout(fetchVisible, 120);   // once the camera settles
+  }
+  // the country under a pointer event
+  function pick(e) {
+    const r = view.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const mx = cam.cx + (x - box().w / 2) * cam.s, my = cam.cy + (y - box().h / 2) * cam.s;
+    toMap();
+    const L = levelFor(cam.s);
+    for (let i = shapes.length - 1; i >= 0; i--) {
+      const sh = shapes[i], b = sh.c.bb;
+      if (mx < b[0] || mx > b[2] || my < b[1] || my > b[3]) continue;
+      const p = pathOf(sh, L);
+      if (p && g.isPointInPath(p, x * dpr(), y * dpr(), 'evenodd')) return sh.c.name;
+    }
+    return null;
+  }
+  // camera that fits box b in the part of the map not covered by the sidebar;
+  // span: the least width (map units) to show, so a country keeps its neighbours around it
+  function fitCam(b, pad = 40, span = 0) {
+    const { w, h } = box(), left = sideW();
+    const aw = Math.max(120, w - left - pad * 2), ah = Math.max(120, h - pad * 2);
+    const s = Math.min(maxS(), Math.max((b[2] - b[0]) / aw, (b[3] - b[1]) / ah, span / aw, minS()));
+    return { cx: (b[0] + b[2]) / 2 - (left / 2) * s, cy: (b[1] + b[3]) / 2, s };
+  }
+  let anim = 0;
+  function flyTo(t, ms = 650) {
+    const a = { ...cam }, t0 = performance.now(), id = ++anim;
+    const ease = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+    const step = now => {
+      if (id !== anim) return;
+      const k = Math.min(1, (now - t0) / ms), e = ease(k);
+      cam.cx = a.cx + (t.cx - a.cx) * e; cam.cy = a.cy + (t.cy - a.cy) * e;
+      cam.s = Math.exp(Math.log(a.s) + (Math.log(t.s) - Math.log(a.s)) * e);
+      render();
+      if (k < 1) requestAnimationFrame(step);
+    };
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? (Object.assign(cam, t), draw()) : requestAnimationFrame(step);
+  }
+  const world = (ms) => flyTo(fitCam([0, 0, W.w, W.h], 10), ms);
+  function zoomAt(f, px, py) {
+    const { w, h } = box(), r = view.getBoundingClientRect();
+    const x = px == null ? w / 2 : px - r.left, y = py == null ? h / 2 : py - r.top;
+    const mx = cam.cx + (x - w / 2) * cam.s, my = cam.cy + (y - h / 2) * cam.s;
+    anim++;
+    cam.s = Math.min(maxS(), Math.max(minS(), cam.s / f));
+    cam.cx = mx - (x - w / 2) * cam.s; cam.cy = my - (y - h / 2) * cam.s;
+    draw();
+  }
+
+  // ---- selection + card
+  function select(name, fly) {
+    selected = name; draw();
+    $$('.map-row', list).forEach(r => r.classList.toggle('on', r.dataset.n === name));
+    if (!name) { card.hidden = true; return; }
+    const p = byName[name];
+    const v = seen.has(name);
+    card.innerHTML = `<span class="fl">${v ? flagEmoji(code[name]) : '🌍'}</span><div><b>${esc(name)}</b><span class="${v ? 'v' : ''}">${HOME_COUNTRIES.includes(name) ? 'Home' : v ? 'Visited' : 'Not visited yet'}</span>${regions[name] ? `<small>${regions[name].map(esc).join(' · ')}</small>` : ''}</div>`;
+    card.hidden = false;
+    if (fly && p) flyTo(fitCam(p.b, 40, 90));   // at least ~16° across: the country and its neighbours
+  }
+  win.show = name => select(name, true);
+
+  // ---- sidebar
+  const row = (name, v) => `<button class="map-row" data-n="${esc(name)}"><span class="fl">${v ? flagEmoji(code[name]) : '🌍'}</span><span class="nm">${esc(name)}</span>${HOME_COUNTRIES.includes(name) ? HOUSE : ''}${v ? '<span class="ok">●</span>' : ''}</button>`;
+  function renderList() {
+    const q = input.value.trim().toLowerCase();
+    const mine = VISITED.map(v => v[0]).filter(n => n.toLowerCase().includes(q)).sort((a, b) => a.localeCompare(b));
+    let html = mine.length ? `<div class="sb-h">${q ? 'Visited' : 'Countries'}</div>` + mine.map(n => row(n, true)).join('')
+      : !q ? '<div class="map-empty">No countries added yet.</div>' : '';
+    if (q) {
+      const other = places.map(p => p.name).filter(n => !seen.has(n) && n.toLowerCase().includes(q)).sort().slice(0, 30);
+      if (other.length) html += '<div class="sb-h">Other places</div>' + other.map(n => row(n, false)).join('');
+      if (!mine.length && !other.length) html = '<div class="map-empty">No results.</div>';
+    }
+    list.innerHTML = html;
+  }
+  const pct = Math.round(VISITED.length / 195 * 100);
+  $('.map-sum', el).innerHTML = `<h3>Places I’ve Been</h3><p>${VISITED.length} ${VISITED.length === 1 ? 'country' : 'countries'} · ${pct}% of the world</p><div class="map-bar"><i style="width:${Math.max(pct, VISITED.length ? 1 : 0)}%"></i></div>`;
+  renderList();
+  input.addEventListener('input', renderList);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') $('.map-row', list)?.click(); if (e.key === 'Escape') { input.value = ''; renderList(); } });
+  list.addEventListener('click', e => { const r = e.target.closest('.map-row'); if (r) select(r.dataset.n, true); });
+
+  // ---- controls
+  $$('[data-z]', el).forEach(b => b.addEventListener('click', () => {
+    flyTo({ cx: cam.cx, cy: cam.cy, s: cam.s / +b.dataset.z }, 250);
+  }));
+  $('[data-world]', el).addEventListener('click', () => { select(null); world(); });
+
+  // ---- pan / zoom / pick
+  let drag = null;
+  view.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, cx: cam.cx, cy: cam.cy, moved: false };
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener('pointermove', e => {
+    if (drag) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 3) { drag.moved = true; view.classList.add('drag'); tip.hidden = true; anim++; }
+      if (drag.moved) { cam.cx = drag.cx - dx * cam.s; cam.cy = drag.cy - dy * cam.s; draw(); }
+      return;
+    }
+    const n = pick(e);
+    if (n !== hover) { hover = n; draw(); }
+    tip.hidden = !n;
+    if (n) {
+      const r = view.getBoundingClientRect();
+      tip.textContent = seen.has(n) ? `${flagEmoji(code[n])} ${n}${HOME_COUNTRIES.includes(n) ? ' · Home' : ''}` : n;
+      tip.style.left = e.clientX - r.left + 'px'; tip.style.top = e.clientY - r.top + 'px';
+    }
+  });
+  view.addEventListener('pointerleave', () => { tip.hidden = true; if (hover) { hover = null; draw(); } });
+  view.addEventListener('pointerup', e => {
+    if (drag && !drag.moved) select(pick(e));
+    drag = null; view.classList.remove('drag');
+  });
+  view.addEventListener('dblclick', e => flyTo((() => {
+    const { w, h } = box(), r = view.getBoundingClientRect(), x = e.clientX - r.left - w / 2, y = e.clientY - r.top - h / 2;
+    const s = cam.s / 2;
+    return { cx: cam.cx + x * cam.s - x * s, cy: cam.cy + y * cam.s - y * s, s };
+  })(), 300));
+  view.addEventListener('wheel', e => {
+    e.preventDefault(); tip.hidden = true;
+    const pinch = e.ctrlKey, mouseWheel = !pinch && e.deltaX === 0 && (e.deltaMode === 1 || Math.abs(e.deltaY) >= 50);
+    if (pinch || mouseWheel) return zoomAt(Math.exp(-e.deltaY * (pinch ? .01 : .0025) * (e.deltaMode === 1 ? 33 : 1)), e.clientX, e.clientY);
+    anim++; cam.cx += e.deltaX * cam.s; cam.cy += e.deltaY * cam.s; draw();   // two-finger scroll pans, as in Apple Maps
+  }, { passive: false });
+  new ResizeObserver(() => draw()).observe(view);
+
+  Object.assign(cam, fitCam([0, 0, W.w, W.h], 10)); render();
+  if (focus) select(focus, true);
+  return win;
+}
+
+/* =====================================================================
+   DESKTOP
+   ===================================================================== */
+const desktop = $('#desktop');
+const dIcons = new Map();
+let selection = [];
+let positions = store.get('mac.pos', {});
+
+function defaultSpot(i) {
+  const cw = isSmall() ? 86 : 124, ch = isSmall() ? 98 : 112, top = isSmall() ? 42 : 38;
+  if (isSmall()) {
+    const cols = Math.max(1, Math.floor((innerWidth - 12) / cw));
+    return { x: 6 + (i % cols) * cw, y: top + Math.floor(i / cols) * ch };
+  }
+  const rows = Math.max(1, Math.floor((innerHeight - top - 100) / ch));
+  // On short, wide screens (a phone on its side) the columns are narrowed to fit the width.
+  const cols = Math.ceil(N.desktop.children.length / rows);
+  const cx = Math.max(84, Math.min(cw, Math.floor((innerWidth - 10) / cols)));
+  return { x: Math.max(0, innerWidth - 5 - (Math.floor(i / rows) + 1) * cx + (cx - 124) / 2), y: top + (i % rows) * ch };
+}
+function placeIcon(el, i) {
+  const p = positions[el.dataset.id];
+  if (p && !isSmall()) {
+    el.style.left = Math.max(0, Math.min(innerWidth - el.offsetWidth, p.x * innerWidth / 100)) + 'px';
+    el.style.top = Math.max(36, Math.min(innerHeight - el.offsetHeight - 80, p.y * innerHeight / 100)) + 'px';
+  } else {
+    const s = defaultSpot(i); el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
+  }
+}
+function renderDesktop() {
+  desktop.innerHTML = '';
+  dIcons.clear();
+  N.desktop.children.forEach((n, i) => {
+    const el = document.createElement('div');
+    el.className = 'dicon'; el.dataset.id = n.id; el.tabIndex = 0;
+    el.setAttribute('role', 'button'); el.setAttribute('aria-label', n.name);
+    el.innerHTML = `${icon(n, 64)}<span class="lbl">${esc(n.name)}</span>`;
+    desktop.appendChild(el);
+    dIcons.set(n.id, el);
+    placeIcon(el, i);
+    bindDesktopIcon(el, n);
+  });
+}
+function selectIcons(ids, add = false) {
+  if (!add) selection = [];
+  ids.forEach(id => { if (!selection.includes(N[id])) selection.push(N[id]); });
+  dIcons.forEach((el, id) => el.classList.toggle('sel', selection.includes(N[id])));
+}
+function bindDesktopIcon(el, n) {
+  let st = null;
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    setActive(null);
+    if (!el.classList.contains('sel')) selectIcons([n.id], e.shiftKey || e.metaKey);
+    st = { x: e.clientX, y: e.clientY, moved: false, items: $$('.dicon.sel').map(x => ({ x, l: x.offsetLeft, t: x.offsetTop })) };
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove', e => {
+    if (!st) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.moved && Math.hypot(dx, dy) < 4) return;
+    st.moved = true;
+    st.items.forEach(({ x, l, t }) => {
+      x.classList.add('drag');
+      x.style.left = Math.max(0, Math.min(innerWidth - x.offsetWidth, l + dx)) + 'px';
+      x.style.top = Math.max(26, Math.min(innerHeight - x.offsetHeight - 80, t + dy)) + 'px';
+    });
+  });
+  el.addEventListener('pointerup', e => {
+    if (!st) return;
+    if (st.moved) {
+      st.items.forEach(({ x }) => { x.classList.remove('drag'); positions[x.dataset.id] = { x: x.offsetLeft / innerWidth * 100, y: x.offsetTop / innerHeight * 100 }; });
+      store.set('mac.pos', positions);
+      applyContrast();
+    } else if (e.pointerType === 'touch') n.open();
+    st = null;
+  });
+  el.addEventListener('dblclick', () => n.open());
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') n.open(); });
+}
+// rubber-band selection
+(() => {
+  const mq = $('#marquee'); let o = null;
+  desktop.addEventListener('pointerdown', e => {
+    if (e.target !== desktop || e.button !== 0) return;
+    selectIcons([]); setActive(null); closeMenus();
+    if (e.pointerType !== 'mouse') return;
+    o = { x: e.clientX, y: e.clientY }; desktop.setPointerCapture(e.pointerId);
+  });
+  desktop.addEventListener('pointermove', e => {
+    if (!o) return;
+    const x = Math.min(o.x, e.clientX), y = Math.min(o.y, e.clientY), w = Math.abs(e.clientX - o.x), h = Math.abs(e.clientY - o.y);
+    Object.assign(mq.style, { display: 'block', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    const hits = [];
+    dIcons.forEach((el, id) => { const r = $('.ico', el).getBoundingClientRect(); if (r.right > x && r.left < x + w && r.bottom > y && r.top < y + h) hits.push(id); });
+    selectIcons(hits);
+  });
+  desktop.addEventListener('pointerup', () => { o = null; mq.style.display = 'none'; });
+})();
+function cleanUp() { positions = {}; store.set('mac.pos', positions); $$('.dicon').forEach((el, i) => placeIcon(el, i)); applyContrast(); }
+
+/* Right-click on the desktop background: wallpaper options and Clean Up, like macOS. */
+const ctx = Object.assign(document.createElement('div'), { id: 'ctx' });
+ctx.setAttribute('role', 'menu');
+document.body.append(ctx);
+function desktopMenu() {
+  const name = WP.cur ? (WP.cur.alt.length > 38 ? WP.cur.alt.slice(0, 37) + '…' : WP.cur.alt) : '';
+  return [
+    ...(WP.cur ? [[`Wallpaper: ${name}`]] : []),
+    ...(WP.cur && !WP.cur.mine ? [['About This Wallpaper…', () => window.open(`https://pdimagearchive.org/images/${WP.cur.id}`, '_blank', 'noopener')]] : []),
+    ['Shuffle Wallpaper', () => loadWallpaper()], '-',
+    ['Clean Up', cleanUp],
+  ];
+}
+function openCtx(x, y) {
+  const items = desktopMenu();
+  ctx.innerHTML = items.map((it, i) => it === '-' ? '<hr>'
+    : `<button role="menuitem" data-i="${i}" ${it[1] ? '' : 'disabled'}>${esc(it[0])}</button>`).join('');
+  ctx.classList.add('on');
+  // keep it on screen (offset sizes ignore the fade-in's scale)
+  ctx.style.left = Math.max(4, Math.min(x, innerWidth - ctx.offsetWidth - 4)) + 'px';
+  ctx.style.top = Math.max(4, Math.min(y, innerHeight - ctx.offsetHeight - 4)) + 'px';
+  $$('[data-i]', ctx).forEach(b => b.addEventListener('click', () => { closeCtx(); items[b.dataset.i][1]?.(); }));
+}
+const closeCtx = () => ctx.classList.remove('on');
+desktop.addEventListener('contextmenu', e => {
+  if (e.target.closest('.dicon')) return;
+  e.preventDefault(); closeMenus(); openCtx(e.clientX, e.clientY);
+});
+addEventListener('pointerdown', e => { if (!ctx.contains(e.target)) closeCtx(); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeCtx(); });
+addEventListener('blur', closeCtx);
+addEventListener('resize', closeCtx);
+
+/* =====================================================================
+   DOCK
+   ===================================================================== */
+const DOCK = ['finder', 'terminal', 'maps', 'mail', '|', 'w:matta', 'w:scholar', 'w:github', 'w:twitter', 'w:linkedin', 'w:imdb'];
+function renderDock() {
+  const dock = $('#dock');
+  const running = new Set([...wins.values()].map(w => w.app)); running.add('finder');
+  const extra = ['preview', 'textedit'].filter(a => running.has(a));
+  const items = [...DOCK, ...(extra.length ? ['|', ...extra] : []), '|', 'trash'];
+  if (window.Islands) return renderIslandDock(dock, items, running);
+  dock.innerHTML = items.map(k => {
+    if (k === '|') return '<span class="dsep"></span>';
+    if (k.startsWith('w:')) { const L = LINKS[k.slice(2)]; return `<button class="di web" data-k="${k}" aria-label="${L.name}">${`<span class="ico">${brandArt(L)}</span>`}<span class="dot"></span><span class="tip">${L.name}</span></button>`; }
+    if (k === 'trash') return `<button class="di" data-k="trash" aria-label="Trash"><span class="ico">${TRASH_SVG}</span><span class="tip">Trash</span></button>`;
+    return `<button class="di ${running.has(k) ? 'run' : ''}" data-k="${k}" aria-label="${APPS[k].name}"><span class="ico">${APPS[k].art}</span><span class="dot"></span><span class="tip">${APPS[k].name}</span></button>`;
+  }).join('');
+  $$('.di', dock).forEach(b => b.addEventListener('click', () => dockClick(b.dataset.k, b)));
+}
+/* MacOSDock from 21st.dev (app/src/components/ui/mac-os-dock.tsx), mounted through
+   assets/app/islands.js. It has no separators, so '|' entries are dropped; on phones the
+   web shortcuts are left out, as in the plain dock above (the fallback). */
+/* Apple's own app icons (from the component's demo, resized to 192px in assets/dock/).
+   Apps without one there (Preview, TextEdit, Trash) and the web shortcuts keep the site's art. */
+const MAC_ICON = { finder: 'assets/dock/finder.webp', terminal: 'assets/dock/terminal.webp', maps: 'assets/dock/maps.webp', mail: 'assets/dock/mail.webp' };
+const DOCK_ICON = { ...MAC_ICON };
+function dockIcon(k) {
+  if (!DOCK_ICON[k]) DOCK_ICON[k] = k.startsWith('w:') && LINKS[k.slice(2)].img ? LINKS[k.slice(2)].img
+    : iconURL(k === 'trash' ? TRASH_SVG : k.startsWith('w:') ? brandArt(LINKS[k.slice(2)]) : APPS[k].art);
+  return DOCK_ICON[k];
+}
+function renderIslandDock(dock, items, running) {
+  if (!dock.classList.contains('island')) { dock.classList.add('island'); dock.innerHTML = ''; }
+  const apps = items.filter(k => k !== '|' && !(isSmall() && k.startsWith('w:'))).map(k => ({
+    id: k, icon: dockIcon(k),
+    name: k === 'trash' ? 'Trash' : k.startsWith('w:') ? LINKS[k.slice(2)].name : APPS[k].name,
+  }));
+  window.Islands.renderDock(dock, { apps, openApps: [...running], onAppClick: k => dockClick(k) });
+}
+function dockClick(k, b) {
+  if (k.startsWith('w:')) { b?.classList.add('bounce'); setTimeout(() => b?.classList.remove('bounce'), 1000); return openLink(k.slice(2)); }
+  if (k === 'trash') return openFinder('trash');
+  if (k === 'mail') return openMail();
+  if (k === 'finder') return activateApp('finder') || openFinder('desktop');
+  if (k === 'terminal') return activateApp('terminal') || openTerminal();
+  if (k === 'maps') return activateApp('maps') || openMaps();
+  activateApp(k);
+}
+// magnification
+(() => {
+  const dock = $('#dock'), BASE = 54, MAX = 1.6, RANGE = 150;
+  dock.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || isSmall() || dock.classList.contains('island')) return;
+    dock.classList.add('mag');
+    $$('.di', dock).forEach(d => {
+      const r = d.getBoundingClientRect(), dist = Math.abs(e.clientX - (r.left + r.width / 2));
+      const s = 1 + (MAX - 1) * Math.cos(Math.min(dist / RANGE, 1) * Math.PI / 2) ** 2;
+      d.style.width = d.style.height = BASE * s + 'px';
+    });
+  });
+  dock.addEventListener('pointerleave', () => { dock.classList.remove('mag'); $$('.di', dock).forEach(d => d.style.width = d.style.height = ''); });
+})();
+
+/* =====================================================================
+   MENU BAR
+   ===================================================================== */
+const linkItems = () => Object.keys(LINKS).map(k => [LINKS[k].name, () => openLink(k)]);
+function menusFor(app) {
+  const A = APPS[app].name, top = topWin();
+  return [
+    { html: MB.logo, cls: 'logo', aria: 'Site menu', items: [
+      ['About Me', () => openTextEdit()], '-',
+      ['Phone Version', () => { location.href = 'phone.html'; }], '-',
+      ['Restart…', () => location.reload()],
+    ]},
+    { html: A, cls: 'app', items: [
+      [`About ${A}`], '-', [`Hide ${A}`],
+      [`Quit ${A}`, app === 'finder' ? null : () => appWindows(app).forEach(closeWin)],
+    ]},
+    { html: 'File', items: [
+      ['New Finder Window', () => openFinder('desktop')],
+      ['New Terminal Window', () => openTerminal()], '-',
+      ['Open my_cv_2026.pdf', () => N.cv.open()],
+      ['Quick Look', selection[0] ? () => openQuickLook(selection[0]) : null, 'Space'], '-',
+      ['Close Window', top ? () => closeWin(top) : null],
+    ]},
+    { html: 'View', cls: 'hide-sm', items: [
+      ['as Icons', wins.get('finder') ? () => wins.get('finder').setView('icon') : null],
+      ['as List', wins.get('finder') ? () => wins.get('finder').setView('list') : null], '-',
+      ['Clean Up', cleanUp],
+    ]},
+    { html: 'Go', items: [
+      ['Desktop', () => openFinder('desktop')], ['Academic Manuscripts', () => openFinder('papers')],
+      ['Links', () => openFinder('links')], ['Pictures', () => openFinder('pictures')], '-',
+      ['Maps', () => openMaps()], '-',
+      ...linkItems(), '-', ['Email Christos', openMail],
+    ]},
+    { html: 'Window', cls: 'hide-sm', items: [
+      ['Minimise', top ? () => minimize(top) : null], ['Zoom', top ? () => zoom(top) : null], '-',
+      ...([...wins.values()].map(w => [w.title, () => { restore(w); focusWin(w); }, '', w === top]) || []),
+    ]},
+    { html: 'Help', cls: 'hide-sm', items: [['Search', () => openSpot(), '⌘K'], ['Show Welcome Tip', () => notify(true)]] },
+  ];
+}
+let menusData = [];
+function renderMenubar() {
+  const bar = $('#menubar');
+  menusData = menusFor(activeApp);
+  if (window.Islands) return renderIslandMenubar(bar);
+  bar.innerHTML = menusData.map((m, i) => `
+    <div class="mb ${m.cls === 'hide-sm' ? 'hide-sm' : ''}" data-i="${i}">
+      <button class="mb-btn ${m.cls || ''}" aria-haspopup="true" ${m.aria ? `aria-label="${m.aria}"` : ''}>${m.html}</button>
+      <div class="menu" role="menu">${m.items.map((it, j) => it === '-' ? '<hr>' :
+        `<button role="menuitem" data-j="${j}" ${it[1] ? '' : 'disabled'}>${it[3] ? '<span class="chk">✓</span>' : ''}${esc(it[0])}${it[2] ? `<span class="k">${it[2]}</span>` : ''}</button>`).join('')}</div>
+    </div>`).join('') + `
+    <div class="mb-right">
+      <button class="mb-btn hide-sm" aria-label="Control Centre">${MB.cc}</button>
+      <button class="mb-btn hide-sm" aria-label="Wi-Fi">${MB.wifi}</button>
+      <button class="mb-btn" aria-label="Battery">${MB.battery}</button>
+      <button class="mb-btn" data-spot aria-label="Spotlight">${MB.search}</button>
+      <span id="clock"></span>
+    </div>`;
+  $$('.mb', bar).forEach(mb => {
+    const m = menusData[mb.dataset.i], btn = $('.mb-btn', mb);
+    btn.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      const was = mb.classList.contains('open');
+      if (!was) { renderMenubar(); $(`.mb[data-i="${mb.dataset.i}"]`, bar).classList.add('open'); }
+      else closeMenus();
+    });
+    btn.addEventListener('pointerenter', () => {
+      if ($('.mb.open', bar) && !mb.classList.contains('open')) { closeMenus(); mb.classList.add('open'); }
+    });
+    $$('[data-j]', mb).forEach(b => b.addEventListener('click', () => { closeMenus(); m.items[b.dataset.j][1]?.(); }));
+  });
+  $('[data-spot]', bar).addEventListener('click', () => openSpot());
+  tick();
+}
+/* MacOSMenuBar from 21st.dev (app/src/components/ui/mac-os-menu-bar.tsx), mounted through
+   assets/app/islands.js. Menus come from menusFor(); a click is looked up again by its labels,
+   so it always acts on the current windows and selection. Falls back to the plain bar above. */
+// Menus for the 21st.dev menu bar: the site's logo menu (∇) plus the app's own menus.
+// Each action is "<menu>\u0000<label>" and is looked up again when clicked (see runIslandAction).
+const toIslandItems = (menu, items) => items.map(it => it === '-' ? { type: 'separator' }
+  : { label: it[0], shortcut: it[2] || undefined, action: `${menu}\u0000${it[0]}` });
+function islandMenus() {
+  const [logo, , ...rest] = menusFor(activeApp);
+  return {
+    logoMenu: toIslandItems('Logo', logo.items),
+    menus: rest.filter(m => !(isSmall() && m.cls === 'hide-sm')).map(m => ({ label: m.html, items: toIslandItems(m.html, m.items) })),
+  };
+}
+function runIslandAction(action) {
+  const all = menusFor(activeApp);
+  const [menu, label] = action.split('\u0000');
+  const it = (menu === 'Logo' ? all[0] : all.find(m => m.html === menu))?.items.find(i => i !== '-' && i[0] === label);
+  it?.[1]?.();
+}
+function renderIslandMenubar(bar) {
+  if (!bar.classList.contains('island')) {
+    bar.classList.add('island'); bar.innerHTML = '';
+    bar.addEventListener('pointerdown', () => renderMenubar(), true);  // fresh items before a menu opens
+  }
+  window.Islands.renderMenuBar(bar, { appName: APPS[activeApp].name, ...islandMenus(), logoHTML: MB.logo, onMenuAction: runIslandAction, onSearch: () => openSpot(), docked: true });
+}
+function closeMenus() { $$('#menubar .mb.open').forEach(m => m.classList.remove('open')); }
+addEventListener('pointerdown', e => { if (!e.target.closest('#menubar')) closeMenus(); });
+
+function tick() {
+  const c = $('#clock'); if (!c) return;
+  const d = new Date();
+  const t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  c.textContent = isSmall() ? t : `${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')}  ${t}`;
+}
+
+/* =====================================================================
+   SPOTLIGHT
+   ===================================================================== */
+const spot = $('#spot'), spIn = $('.sp-bar input', spot), spRes = $('.sp-res', spot);
+let spHits = [], spSel = 0;
+const SP_INDEX = () => [
+  { n: { name: 'Terminal', kind: 'Application', icon: 'app', app: 'terminal' }, go: () => openTerminal() },
+  { n: { name: 'Finder', kind: 'Application', icon: 'app', app: 'finder' }, go: () => openFinder('desktop') },
+  { n: { name: 'Maps', kind: 'Application', icon: 'app', app: 'maps' }, go: () => openMaps(), extra: 'map world travel countries visited' },
+  ...Object.values(N).filter(n => n.id !== 'term' && n.id !== 'desktop').map(n => ({ n, go: () => n.children ? openFinder(n.id) : n.open(), extra: n.paper ? n.paper.title + ' ' + n.paper.authors : '' })),
+];
+function openSpot() { closeMenus(); spot.classList.add('on'); spIn.value = ''; spSearch(); setTimeout(() => spIn.focus(), 0); }
+function closeSpot() { spot.classList.remove('on'); }
+function spSearch() {
+  const q = spIn.value.trim().toLowerCase();
+  spHits = q ? SP_INDEX().filter(h => (h.n.name + ' ' + (h.extra || '') + ' ' + h.n.kind).toLowerCase().includes(q)).slice(0, 9) : [];
+  spSel = 0;
+  spRes.classList.toggle('on', !!q);
+  spRes.innerHTML = !q ? '' : spHits.length
+    ? `<div class="sp-h">Top Hits</div>` + spHits.map((h, i) => `<div class="sp-row ${i ? '' : 'on'}" data-i="${i}">${icon(h.n, 28)}<span>${esc(h.n.name)}</span><span class="k">${h.n.kind}</span></div>`).join('')
+    : `<div class="empty" style="padding:20px">No results</div>`;
+  $$('.sp-row', spRes).forEach(r => {
+    r.addEventListener('pointerenter', () => { spSel = +r.dataset.i; markSp(); });
+    r.addEventListener('click', () => { closeSpot(); spHits[r.dataset.i].go(); });
+  });
+}
+function markSp() { $$('.sp-row', spRes).forEach((r, i) => r.classList.toggle('on', i === spSel)); }
+spIn.addEventListener('input', spSearch);
+spIn.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); spSel = Math.min(spHits.length - 1, spSel + 1); markSp(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); spSel = Math.max(0, spSel - 1); markSp(); }
+  else if (e.key === 'Enter' && spHits[spSel]) { closeSpot(); spHits[spSel].go(); }
+  else if (e.key === 'Escape') { e.stopPropagation(); closeSpot(); }
+});
+spot.addEventListener('pointerdown', e => { if (e.target === spot) closeSpot(); });
+
+/* =====================================================================
+   NOTIFICATION
+   ===================================================================== */
+function notify(force = false) {
+  try { if (!force && sessionStorage.getItem('mac.welcomed')) return; sessionStorage.setItem('mac.welcomed', '1'); } catch {}
+  const n = $('#notif');
+  n.innerHTML = `<button class="x" aria-label="Dismiss"><svg viewBox="0 0 8 8"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5" stroke="#555" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+    <span class="ico">${APPS.finder.art}</span>
+    <div><span class="when">now</span><b>Welcome to Christos's Mac</b>
+    <p>${isSmall() ? 'Tap an icon to open it.' : 'Double-click anything to open it, press ⌘K to search, or try the Terminal.'}</p></div>`;
+  requestAnimationFrame(() => n.classList.add('on'));
+  const hide = () => n.classList.remove('on');
+  $('.x', n).addEventListener('click', e => { e.stopPropagation(); hide(); });
+  n.onclick = () => { hide(); if (!isSmall()) openTerminal(); };
+  clearTimeout(notify.t); notify.t = setTimeout(hide, 9000);
+}
+
+/* =====================================================================
+   TERMINAL
+   ===================================================================== */
+const BOOT = Date.now();
+const dirOf = node => ({ type: 'dir', node, children: Object.fromEntries(node.children.filter(c => c.id !== 'term').map(c => [c.name, c.children ? dirOf(c) : { type: 'file', node: c }])) });
+const HOME = { type: 'dir', children: { Desktop: dirOf(N.desktop), Pictures: dirOf(N.pictures), Links: dirOf(N.links) } };
+const LOGO = [
+  '█████████████████', ' ███████████████ ', '  ██         ██  ', '   ██       ██   ', '    ██     ██    ',
+  '     ██   ██     ', '      ██ ██      ', '       ███       ', '        █        ',
+];
+const LOGO_COLORS = ['#5ad1d1', '#5ac3dd', '#6cb6ff', '#8aa6ff', '#a297ff', '#b98cf5', '#cc87ec', '#e08cf0', '#e08cf0'];
+
+// Colour ASCII portrait (assets/ascii_portrait.js, made by scripts/make_ascii_portrait.py).
+// Falls back to the ∇ logo if the file is missing.
+function asciiPortrait() {
+  const A = window.ASCII_PORTRAIT;
+  if (!A) return `<pre>${LOGO.map((l, i) => `<span style="color:${LOGO_COLORS[i]}">${l}</span>`).join('\n')}</pre>`;
+  const KEY = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const rows = A.chars.map((line, y) => {
+    let out = '', run = '', cur = null;
+    for (let x = 0; x < line.length; x++) {
+      const c = line[x], col = c === ' ' ? null : A.pal[KEY.indexOf(A.colors[y][x])];
+      if (col !== cur) { out += cur ? `<span style="color:${cur}">${esc(run)}</span>` : esc(run); run = ''; cur = col; }
+      run += c;
+    }
+    return out + (cur ? `<span style="color:${cur}">${esc(run)}</span>` : esc(run));
+  });
+  return `<pre class="ascii" aria-label="ASCII portrait of Christos">${rows.join('\n')}</pre>`;
+}
+
+// Easter egg for `nvidia-smi` (not listed in help). 79 columns, like the real one.
+const SMI_WIDE = ["+-----------------------------------------------------------------------------+", "| NVIDIA-SMI 470.57.02    Driver Version: 470.57.02    CUDA Version: 11.4     |", "|-------------------------------+----------------------+----------------------|", "| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |", "| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |", "|===============================+======================+======================|", "|   0  NVIDIA A100-SXM...  On   | 00000000:07:00.0 Off |                    0 |", "| N/A   <span class=\"c-y\">89C</span>    P0   399W / 400W |  40536MiB / 40536MiB |    <span class=\"c-r\">100%</span>      Default |", "+-------------------------------+----------------------+----------------------+", "", "+-----------------------------------------------------------------------------+", "| Processes:                                                                  |", "|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |", "|        ID   ID                                                   Usage      |", "|=============================================================================|", "|    0   N/A  N/A      1337      C   python <span class=\"c-g\">train_phd_thesis.py</span>      38912MiB |", "|    0   N/A  N/A      2025      C   silixon_mvp --cto <span class=\"c-d\">(exited)</span>          0MiB |", "|    0   N/A  N/A      4242      C   <span class=\"c-c\">matta_agent --serve</span>              1536MiB |", "|    0   N/A  N/A      9001      G   <span class=\"c-r\">reviewer_2 --reject</span>                64MiB |", "|    0   N/A  N/A        42      C   coffee.exe                         24MiB |", "+-----------------------------------------------------------------------------+"];
+
+function makeTerminal(win) {
+  const root = win.el, out = $('.term', root), scroller = $('.wbody', root);
+  let cwd = ['Desktop'];
+  const hist = []; let hi = 0;
+  const promptHTML = () => `christos@cambridge ${esc(cwd.length ? cwd[cwd.length - 1] : '~')} % `;
+  const inputLine = document.createElement('div');
+  inputLine.className = 'line in';
+  inputLine.innerHTML = `<span class="ps"></span><input aria-label="Terminal input" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+  out.appendChild(inputLine);
+  const input = $('input', inputLine);
+  const print = (html = '') => { const d = document.createElement('div'); d.className = 'line'; d.innerHTML = html; out.insertBefore(d, inputLine); return d; };
+  const refresh = () => { $('.ps', inputLine).innerHTML = promptHTML(); };
+  const scroll = () => { scroller.scrollTop = scroller.scrollHeight; };
+
+  function tokenize(s) {
+    const t = []; let cur = '', q = null, has = false;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === q) q = null; else cur += c; continue; }
+      if (c === '"' || c === "'") { q = c; has = true; continue; }
+      if (c === '\\' && i + 1 < s.length) { cur += s[++i]; has = true; continue; }
+      if (/\s/.test(c)) { if (has || cur) t.push(cur); cur = ''; has = false; continue; }
+      cur += c;
+    }
+    if (has || cur) t.push(cur);
+    return t;
+  }
+  function resolve(p = '') {
+    let parts = [...cwd], rest = p;
+    if (p === '~' || p.startsWith('~/')) { parts = []; rest = p.slice(1); }
+    else if (p.startsWith('/Users/christos')) { parts = []; rest = p.slice(15); }
+    else if (p.startsWith('/')) return null;
+    for (const seg of rest.split('/')) {
+      if (!seg || seg === '.') continue;
+      if (seg === '..') { parts.pop(); continue; }
+      parts.push(seg);
+    }
+    let node = HOME;
+    for (const seg of parts) { node = node.type === 'dir' && node.children[seg]; if (!node) return null; }
+    return { node, parts };
+  }
+  const nameText = (n, e) => e.type === 'dir' ? `<span class="c-b" style="font-weight:700">${esc(n)}/</span>`
+    : e.node.icon === 'link' ? `<span class="c-c">${esc(n)}@</span>`
+    : e.node.icon === 'image' ? `<span class="c-m">${esc(n)}</span>`
+    : /\.pdf$/.test(n) ? `<span class="c-r">${esc(n)}</span>` : esc(n);
+  // Clicking a name runs `open <it>` (or `cd <it>` + `ls` for a folder), with the path written
+  // relative to wherever the terminal is at the time of the click.
+  const nameHTML = (n, e, parts) => `<button type="button" class="tap" data-act="${e.type === 'dir' ? 'cd' : 'open'}" data-path="${esc(parts.join('/'))}" title="${e.type === 'dir' ? 'cd' : 'open'} ${esc(n)}">${nameText(n, e)}</button>`;
+  const quote = s => /[\s"'\\]/.test(s) ? `"${s.replace(/(["\\])/g, '\\$1')}"` : s;
+  const relPath = parts => cwd.every((c, i) => parts[i] === c) ? parts.slice(cwd.length).join('/') || '.' : '~/' + parts.join('/');
+
+  function neofetch() {
+    const up = Math.max(1, Math.round((Date.now() - BOOT) / 60000));
+    const info = [
+      `<span class="c-g" style="font-weight:700">christos</span>@<span class="c-g" style="font-weight:700">cambridge</span>`,
+      `<span class="c-d">────────────────────────────</span>`,
+      ['OS', 'cemag1 OS 26 (web)'], ['Work', `${WORK.now.role} @ ${WORK.now.org}`],
+      ...WORK.past.map(w => ['Prev', `${w.role} @ ${w.org}${w.note ? ` (${w.note})` : ''}`]), ['Host', 'University of Cambridge'], ['Dept', 'Institute for Manufacturing (Engineering)'],
+      ['Lab', 'Computer-aided Manufacturing Group'], ['Role', 'PhD Researcher'], ['Focus', 'Artificial Intelligence'],
+      ['Papers', `${PAPERS.length} (cd "Academic Manuscripts")`], ['Shell', 'zsh 5.9'], ['Uptime', `${up} min${up > 1 ? 's' : ''}`], '',
+      ['#6dd66d', '#6cb6ff', '#f0cd5f', '#e08cf0', '#5ad1d1', '#ff7a72', '#ececec'].map(c => `<span class="swatch" style="background:${c}"></span>`).join(''),
+    ].map(l => Array.isArray(l) ? `<span class="c-c" style="font-weight:700">${l[0]}</span>: ${esc(l[1])}` : l);
+    print(`<div class="fetch">${asciiPortrait()}<pre class="info">${info.join('\n')}</pre></div>`);
+  }
+  const HELP = [['ls [dir]', 'list files'], ['cd <dir>', 'change directory'], ['cat <file>', 'print a file'], ['open <file>', 'open a file or link'],
+    ['pwd', 'print working directory'], ['map', 'where I’ve been'], ['neofetch', 'system info'], ['whoami', 'who is this?'], ['email', 'write to me'],
+    ['clear', 'clear the screen'], ['history', 'command history'], ['exit', 'close the terminal']];
+  const CMDS = {
+    help: () => print(HELP.map(([c, d]) => `  <span class="c-y">${esc(c.padEnd(14))}</span>${d}`).join('\n') + '\n\n<span class="c-d">tip: click a name to open it, Tab completes names, ↑/↓ walks history.</span>'),
+    ls: args => {
+      const target = args.find(a => !a.startsWith('-')) ?? '';
+      const r = resolve(target);
+      if (!r) return print(`ls: ${esc(target)}: No such file or directory`);
+      if (r.node.type === 'file') return print(nameHTML(target, r.node, r.parts));
+      print(Object.entries(r.node.children).map(([n, e]) => nameHTML(n, e, [...r.parts, n])).join('    '));
+    },
+    cd: args => {
+      const r = resolve(args[0] ?? '~');
+      if (!r) return print(`cd: no such file or directory: ${esc(args[0])}`);
+      if (r.node.type !== 'dir') return print(`cd: not a directory: ${esc(args[0])}`);
+      cwd = r.parts;
+    },
+    pwd: () => print('/Users/christos' + (cwd.length ? '/' + cwd.map(esc).join('/') : '')),
+    cat: args => {
+      if (!args.length) return print('usage: cat &lt;file&gt;');
+      args.forEach(a => {
+        const r = resolve(a);
+        if (!r) return print(`cat: ${esc(a)}: No such file or directory`);
+        if (r.node.type === 'dir') return print(`cat: ${esc(a)}: Is a directory`);
+        print(r.node.node.cat ? r.node.node.cat() : BIN());
+      });
+    },
+    open: args => {
+      if (!args.length) return print('usage: open &lt;file&gt;');
+      args.forEach(a => {
+        const r = resolve(a);
+        if (!r) return print(`The file ${esc(a)} does not exist.`);
+        if (r.node.type === 'dir') return r.node.node ? openFinder(r.node.node.id) : openFinder('desktop');
+        r.node.node.open();
+      });
+    },
+    whoami: () => print('christos — AI scientist at Matta and PhD researcher at Cambridge, working on AI for manufacturing.\n<span class="c-d">try</span> cat about_me.txt'),
+    neofetch, email: () => { print('opening Mail…'); openMail(); },
+    date: () => print(new Date().toString()),
+    echo: args => print(esc(args.join(' '))),
+    history: () => print(hist.map((h, i) => `${String(i + 1).padStart(5)}  ${esc(h)}`).join('\n')),
+    uname: args => print(args.includes('-a') ? 'Darwin cambridge.local 25.0.0 cemag1 OS 26 arm64' : 'Darwin'),
+    clear: () => $$('.line:not(.in)', out).forEach(l => l.remove()),
+    exit: () => closeWin(win),
+    sudo: () => print('Password:\nSorry, try again. <span class="c-d">(nice try)</span>'),
+    rm: () => print('rm: permission denied — this desktop is read-only 🙂'),
+    'nvidia-smi': () => print(`<pre class="smi">${new Date().toString().slice(0, 24)}\n${SMI_WIDE.join('\n')}</pre><span class="c-d">the GPU is fully booked until the viva. 🙂</span>`),
+    map: () => {
+      const line = print('<span class="c-d">loading map…</span>');
+      loadWorld().then(W => {
+        const names = VISITED.map(([n, c, r]) => `${flagEmoji(c)} ${esc(n)}${HOME_COUNTRIES.includes(n) ? ' 🏠' : ''}${r?.length ? ` <span class="c-d">(${r.map(esc).join(', ')})</span>` : ''}`).join('  ');
+        line.innerHTML = `<pre class="wmap">${asciiWorld(W, 84)}</pre>` +
+          (VISITED.length ? `<span class="c-r">█</span> ${VISITED.length} countries: ${names}\n` : '<span class="c-d">no countries added yet</span>\n') +
+          '<span class="c-d">type</span> maps <span class="c-d">to open the Maps app</span>';
+        scroll();
+      }, () => { line.textContent = 'map: could not load the map'; });
+    },
+    maps: () => { print('opening Maps…'); openMaps(); },
+    vim: () => print('you are now trapped in vim. just kidding. try <span class="c-y">cat</span>.'),
+  };
+  CMDS.ll = CMDS.ls; CMDS.man = CMDS.help; CMDS.fastfetch = neofetch; CMDS.nano = CMDS.emacs = CMDS.vim;
+
+  function run(line) {
+    print(promptHTML() + esc(line));
+    const t = tokenize(line.trim());
+    if (!t.length) return;
+    hist.push(line); hi = hist.length;
+    const [cmd, ...args] = t;
+    (CMDS[cmd] || (() => print(`zsh: command not found: ${esc(cmd)}  <span class="c-d">(try</span> help<span class="c-d">)</span>`)))(args);
+  }
+  function complete() {
+    const v = input.value;
+    const m = v.match(/^(.*?)((?:[^\s\\]|\\.)*)$/);
+    const before = m[1], word = m[2].replace(/\\(.)/g, '$1');
+    let opts;
+    if (!before.trim()) opts = Object.keys(CMDS).filter(c => c.startsWith(word)).map(c => c + ' ');
+    else {
+      const slash = word.lastIndexOf('/'), base = slash >= 0 ? word.slice(0, slash + 1) : '';
+      const r = resolve(base || '.');
+      if (!r || r.node.type !== 'dir') return;
+      const pre = word.slice(slash + 1);
+      opts = Object.entries(r.node.children).filter(([n]) => n.startsWith(pre)).map(([n, e]) => base + n + (e.type === 'dir' ? '/' : ' '));
+    }
+    if (opts.length === 1) input.value = before + opts[0].replace(/ (?=.)/g, '\\ ');
+    else if (opts.length > 1) { print(promptHTML() + esc(v)); print(opts.map(o => esc(o.trim())).join('    ')); }
+  }
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { run(input.value); input.value = ''; refresh(); scroll(); }
+    else if (e.key === 'Tab') { e.preventDefault(); complete(); scroll(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) input.value = hist[--hi]; }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(hist.length, hi + 1); input.value = hist[hi] ?? ''; }
+    else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); CMDS.clear(); }
+    else if (e.key === 'c' && e.ctrlKey && !getSelection().toString()) { e.preventDefault(); print(promptHTML() + esc(input.value) + '^C'); input.value = ''; scroll(); }
+  });
+  out.addEventListener('click', e => {
+    const b = e.target.closest('.tap');
+    if (!b) return;
+    const parts = b.dataset.path.split('/');
+    run(`${b.dataset.act} ${quote(relPath(parts))}`);
+    if (b.dataset.act === 'cd') run('ls');
+    refresh(); scroll();
+  });
+  scroller.addEventListener('pointerup', e => { if (!getSelection().toString() && !e.target.closest('a')) input.focus({ preventScroll: true }); });
+
+  const d = new Date(BOOT);
+  print(`Last login: ${d.toDateString()} ${d.toTimeString().slice(0, 8)} on ttys000`);
+  neofetch();
+  print(`Type <span class="c-y">help</span> to see what you can do here, or try <span class="c-y">ls</span>.`);
+  print('');
+  refresh();
+  return { focus: () => input.focus({ preventScroll: true }) };
+}
+function openTerminal({ focus = true, corner = false } = {}) {
+  const existing = wins.get('terminal');
+  const W = 680, H = 440;
+  const pos = corner ? { x: Math.round(Math.max(24, innerWidth * .06)), y: Math.max(40, innerHeight - H - 110) } : {};
+  const win = makeWindow({
+    key: 'terminal', app: 'terminal', title: 'christos — -zsh — 80×24', cls: 'terminal', w: W, h: H, ...pos,
+    html: `<header class="toolbar" data-drag>${LIGHTS}<div class="center">christos — -zsh — 80×24</div></header><div class="wbody"><div class="term"></div></div>`,
+  });
+  if (!existing) win.term = makeTerminal(win);
+  if (focus) win.term.focus();
+  return win;
+}
+
+/* =====================================================================
+   KEYBOARD
+   ===================================================================== */
+addEventListener('keydown', e => {
+  const typing = e.target.closest?.('input, textarea');
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); return spot.classList.contains('on') ? closeSpot() : openSpot(); }
+  if (e.key === 'Escape') {
+    if (spot.classList.contains('on')) return closeSpot();
+    if ($('#menubar .mb.open')) return closeMenus();
+    if (wins.get('ql') && !typing) closeWin(wins.get('ql'));
+    return;
+  }
+  if (e.key === ' ' && !typing) {
+    e.preventDefault();
+    const ql = wins.get('ql');
+    if (ql) return closeWin(ql);
+    if (selection[0]) openQuickLook(selection[0]);
+  }
+});
+
+/* =====================================================================
+   WALLPAPER — random public-domain image from pdimagearchive.org
+   (catalogue snapshot in assets/wallpapers.js; refresh with scripts/update_wallpapers.py)
+   mixed 50/50 with Christos's own images (assets/my_wallpapers.js; add with scripts/add_my_wallpapers.py)
+   ===================================================================== */
+const WP = { list: null, mine: [], prefix: '', cur: null, seq: 0 };
+const wpURL = (im, w) => `https://images.pdimagearchive.org${encodeURI(WP.prefix + im.path)}?width=${w}`;
+
+async function loadWallpaper() {
+  if (!WP.list) {
+    const d = window.WALLPAPERS;   // from assets/wallpapers.js
+    WP.prefix = d?.prefix || '';
+    WP.list = (d?.images || []).map(([id, path, alt]) => ({ id, path, alt }));
+    WP.mine = (window.MY_WALLPAPERS || []).map(m => ({ ...m, mine: true }));
+  }
+  // half the time one of Christos's own images, otherwise the archive
+  const pool = WP.mine.length && (!WP.list.length || Math.random() < .5) ? WP.mine : WP.list;
+  if (!pool.length) return;  // keep the gradient fallback
+  let im;
+  do { im = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && im === WP.cur);
+  const seq = ++WP.seq;
+  const lo = $('#wall .lo'), hi = $('#wall .hi');
+  hi.classList.remove('on');
+
+  // tiny version first: shows instantly (blurred) and tells us how light the image is
+  const probe = new Image();
+  probe.crossOrigin = 'anonymous';
+  probe.onload = () => {
+    if (seq !== WP.seq) return;
+    lo.src = probe.src; lo.classList.add('on');
+    WP.probe = probe; measure(probe);
+  };
+  probe.src = im.mine ? im.tiny : wpURL(im, 64);
+
+  const full = new Image();
+  const W = Math.min(2560, Math.ceil(innerWidth * (devicePixelRatio || 1) / 320) * 320);
+  full.onload = () => { if (seq === WP.seq) { hi.src = full.src; hi.classList.add('on'); } };
+  full.src = im.mine ? im.src : wpURL(im, W);
+
+  WP.cur = im;
+  renderMenubar();
+}
+
+// Sample the wallpaper as it is drawn on screen (object-fit: cover) so text can adapt per region.
+function measure(img) {
+  try {
+    const w = 96, h = Math.max(8, Math.round(96 * innerHeight / innerWidth));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    WP.px = { data: ctx.getImageData(0, 0, w, h).data, w, h };
+  } catch { WP.px = null; }
+  applyContrast();
+}
+function lumaAt(x0, y0, x1, y1) {   // viewport fractions
+  const P = WP.px; if (!P) return 0;
+  const X0 = Math.max(0, Math.floor(x0 * P.w)), X1 = Math.min(P.w, Math.ceil(x1 * P.w));
+  const Y0 = Math.max(0, Math.floor(y0 * P.h)), Y1 = Math.min(P.h, Math.ceil(y1 * P.h));
+  let sum = 0, n = 0;
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
+    const i = (y * P.w + x) * 4; sum += (0.2126 * P.data[i] + 0.7152 * P.data[i + 1] + 0.0722 * P.data[i + 2]) / 255; n++;
+  }
+  return n ? sum / n : 0;
+}
+function applyContrast() {
+  // Desktop labels stay white (as macOS does); only the dock's separator and dots adapt.
+  document.body.classList.toggle('light-dock', lumaAt(.3, 1 - 80 / innerHeight, .7, 1) > .6);
+}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+renderMenubar();
+renderDesktop();
+renderDock();
+loadWallpaper();
+setInterval(tick, 10000);
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { $$('.dicon').forEach((el, i) => placeIcon(el, i)); tick(); if (WP.probe) measure(WP.probe); }, 80); });
+if (AUTO_OPEN_TERMINAL && innerWidth >= 1100 && innerHeight >= 700) { openTerminal({ focus: false, corner: true }); setActive(null); }
+setTimeout(() => notify(), 900);
+</script>
 </body>
 </html>

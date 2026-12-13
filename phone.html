@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1c1c1e">
+<title>Christos Margadji</title>
+<meta name="description" content="Christos Margadji — AI Scientist at Matta and PhD Researcher, University of Cambridge.">
+<link rel="canonical" href="https://cemag1.github.io/">
+<!-- link previews (LinkedIn, X, Slack, ...): picture built by scripts/make_social_image.py -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cemag1.github.io/">
+<meta property="og:title" content="Christos Margadji">
+<meta property="og:description" content="AI Scientist at Matta and PhD Researcher, University of Cambridge.">
+<meta property="og:image" content="https://cemag1.github.io/assets/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Illustrated portrait of Christos Margadji in front of a waterfall">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+<!--
+  Phone version of the site: a full-screen terminal you can drive by tapping.
+  index.html (the desktop version) sends phones here; this page is self-contained apart from the shared
+  content (assets/content.js) and the ASCII portrait (assets/ascii_portrait.js).
+-->
+<style>
+:root {
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Roboto Mono", "Droid Sans Mono", monospace;
+  --ui: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --bg: #1c1c1e; --bar: #232325; --hair: rgba(255,255,255,.09);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: #ececec; }
+body { overflow: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+
+#app {
+  position: fixed; left: 0; right: 0; top: 0; height: 100dvh;
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+/* title bar */
+.bar { flex: none; height: 42px; display: flex; align-items: center; justify-content: center; position: relative;
+  border-bottom: 1px solid var(--hair); font: 600 13px var(--ui); color: rgba(255,255,255,.6); }
+.lights { position: absolute; left: 14px; display: flex; gap: 8px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+.desk { position: absolute; right: 6px; width: 40px; height: 40px; display: grid; place-items: center; color: rgba(255,255,255,.6); }
+.desk svg { width: 18px; height: 18px; }
+
+/* output */
+#scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.term { padding: 10px 14px 18px; font: 13.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.line { min-height: 1.5em; }
+.term a { color: #6cb6ff; }
+.c-g { color: #6dd66d; } .c-b { color: #6cb6ff; } .c-y { color: #f0cd5f; } .c-m { color: #e08cf0; }
+.c-c { color: #5ad1d1; } .c-r { color: #ff7a72; } .c-d { color: #8e8e93; } .c-w { color: #fff; font-weight: 700; }
+/* `all: unset` would also wipe the colour classes above, so re-apply them for tappable names */
+.tap { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255,255,255,.28); text-underline-offset: 3px; }
+.tap:active { background: rgba(255,255,255,.12); }
+.tap.c-g { color: #6dd66d; } .tap.c-b { color: #6cb6ff; } .tap.c-y { color: #f0cd5f; } .tap.c-m { color: #e08cf0; }
+.tap.c-c { color: #5ad1d1; } .tap.c-r { color: #ff7a72; } .tap.c-w { color: #fff; font-weight: 700; }
+.tap:focus-visible, .chips button:focus-visible, .desk:focus-visible { outline: 2px solid #6cb6ff; outline-offset: 2px; border-radius: 4px; }
+.fetch { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 8px; }
+.fetch pre { margin: 0; font: inherit; line-height: 1.35; white-space: pre-wrap; }
+/* 76 columns of ~0.6em each, sized to about three quarters of the screen width */
+.fetch pre.ascii { font-size: clamp(3px, calc((100vw - 28px) / 76 / .6 * .75), 7px); line-height: 1; font-weight: 700; white-space: pre; align-self: center; }
+.swatch { display: inline-block; width: 20px; height: 11px; }
+/* 40 columns of ~0.6em, shrunk on very narrow phones */
+.term pre.smi { margin: 0; font: inherit; font-size: min(13.5px, calc((100vw - 28px) / 40 / .61)); white-space: pre; }
+.term pre.wmap { margin: 0 0 6px; font: inherit; font-size: min(11px, calc((100vw - 28px) / 46 / .61)); line-height: 1; white-space: pre; }
+.shot { display: block; max-width: 100%; max-height: 62dvh; border-radius: 8px; margin: 6px 0; }
+
+/* input line: 16px stops iPhone Safari zooming in when it's focused */
+.in { display: flex; align-items: baseline; font-size: 16px; margin: 0; }
+.in input { all: unset; flex: 1; min-width: 0; font: 16px var(--mono); color: #fff; caret-color: #ececec; }
+.in input::placeholder { color: #6e6e73; }
+
+/* quick commands: dark keys, each marked with its colour from the terminal palette
+   (the neofetch swatches; the same colours ls uses: red PDFs, blue folders, cyan links) */
+.chips { flex: none; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding: 10px 32px calc(10px + env(safe-area-inset-bottom)) 12px; border-top: 1px solid var(--hair);
+  background: linear-gradient(#262628, #1f1f21); }
+/* fade at the right edge, so it's clear the row scrolls; the extra right padding lets the last key clear it */
+.chips { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 13px 0 11px;
+  font: 500 14px var(--mono); color: #ececec; letter-spacing: -.01em;
+  background: linear-gradient(#3a3a3d, #2e2e31); border: 1px solid rgba(0,0,0,.55); border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 1px 1.5px rgba(0,0,0,.45);
+  transition: transform .06s, background .06s; }
+.chips button::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--k);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--k) 55%, transparent); }
+.chips button:active { transform: translateY(1px); background: linear-gradient(#2e2e31, #29292c);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>christos — zsh</span>
+    <a class="desk" id="desk" aria-label="Switch to the desktop version" title="Desktop version">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.3"/><path d="M6 14h4M8 11v3"/></svg>
+    </a>
+  </header>
+  <main id="scroll"><div class="term" id="term" role="log"></div></main>
+  <nav class="chips" id="chips" aria-label="Quick commands"></nav>
+</div>
+
+<script src="assets/ascii_portrait.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/places.js"></script>
+<script>
+/* Where the desktop icon and the `desktop` command go. ?desktop stops index.html sending phones back here. */
+const DESKTOP_URL = './?desktop';
+// Quick-command buttons and their colours (from the neofetch swatches).
+const CHIPS = [['about', '#6dd66d'], ['cv', '#ff7a72'], ['papers', '#f0cd5f'], ['contact', '#5ad1d1'], ['map', '#ff7a5c'],
+  ['ls', '#6cb6ff'], ['help', '#e08cf0'], ['clear', '#8e8e93']];
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const email = () => ['cm2161', 'cam.ac.uk'].join('@');
+const openTab = url => window.open(url, '_blank', 'noopener');
+const BOOT = Date.now();
+
+/* ---------- file tree (mirrors the desktop's, without the apps) ---------- */
+const F = (name, o) => ({ type: 'file', name, ...o });
+const D = (name, kids) => ({ type: 'dir', name, children: Object.fromEntries(kids.map(k => [k.name, k])) });
+const PAPER_FILES = PAPERS.map(p => F(p.file, { kind: 'paper', paper: p }));
+const LINK_FILES = Object.values(LINKS).map(L => F(L.name, { kind: 'link', url: L.url }));
+const HELLO = F('hello_world.png', { kind: 'img', src: 'assets/teaser-pic.png' });
+const PICS = [
+  F('me_waterfall.webp', { kind: 'img', src: 'assets/me_waterfall.webp' }),
+  F('me_hardware.webp', { kind: 'img', src: 'assets/me_hardware.webp' }),
+  HELLO,
+  F('neural_fields.gif', { kind: 'img', src: 'assets/NIR.gif' }),
+];
+const CV = F('my_cv_2026.pdf', { kind: 'pdf', src: 'assets/CV.pdf' });
+const ABOUT = F('about_me.txt', { kind: 'text', html: ABOUT_HTML });
+const WORK_FILES = WORK.past.filter(w => w.file).map(w => F(w.file, { kind: 'text', html: w.html }));
+const HOME = D('~', [
+  D('Desktop', [CV, D('Academic Manuscripts', PAPER_FILES), D('Personal Projects', [HELLO]), ABOUT, ...WORK_FILES, ...PICS.filter(f => f !== HELLO && f.name !== 'neural_fields.gif'), ...LINK_FILES]),
+  D('Pictures', PICS),
+  D('Links', LINK_FILES),
+]);
+const PAPERS_DIR = ['Desktop', 'Academic Manuscripts'];
+
+const htmlText = h => h.replace(/<br>\s*/g, '\n').replace(/<\/(p|h2|div)>\s*/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')
+  .split('\n').map(l => l.trim().replace(/\s+/g, ' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+/* ---------- terminal ---------- */
+const out = $('#term'), scroller = $('#scroll');
+let cwd = ['Desktop'];
+const hist = []; let hi = 0;
+
+const form = document.createElement('form');
+form.className = 'line in';
+form.innerHTML = `<span class="ps"></span><input aria-label="Terminal input" placeholder="tap to type" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">`;
+out.appendChild(form);
+const input = $('input', form);
+
+const promptHTML = () => `<span class="c-c">${esc(cwd.length ? cwd[cwd.length - 1] : '~')}</span> % `;
+const refresh = () => { $('.ps', form).innerHTML = promptHTML(); };
+const print = (html = '') => { const d = document.createElement('div'); d.className = 'line'; d.innerHTML = html; out.insertBefore(d, form); return d; };
+const scrollEnd = () => { scroller.scrollTop = scroller.scrollHeight; };
+
+// A tappable word in the output. `run` is a command; `path` + `act` run `act <path>` relative to wherever you are when you tap.
+const tap = (label, { run, path, act = 'open', cls = '' }) =>
+  `<button type="button" class="tap ${cls}" ${run ? `data-run="${esc(run)}"` : `data-act="${act}" data-path="${esc(path.join('/'))}"`}>${esc(label)}</button>`;
+const quote = s => /[\s"'\\]/.test(s) ? `"${s.replace(/(["\\])/g, '\\$1')}"` : s;
+function relPath(parts) {
+  const under = cwd.every((c, i) => parts[i] === c);
+  return under ? parts.slice(cwd.length).join('/') || '.' : '~/' + parts.join('/');
+}
+
+function tokenize(s) {
+  const t = []; let cur = '', q = null, has = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === q) q = null; else if (c === '\\' && i + 1 < s.length) cur += s[++i]; else cur += c; continue; }
+    if (c === '"' || c === "'") { q = c; has = true; continue; }
+    if (c === '\\' && i + 1 < s.length) { cur += s[++i]; has = true; continue; }
+    if (/\s/.test(c)) { if (has || cur) t.push(cur); cur = ''; has = false; continue; }
+    cur += c;
+  }
+  if (has || cur) t.push(cur);
+  return t;
+}
+function resolve(p = '') {
+  let parts = [...cwd], rest = p;
+  if (p === '~' || p.startsWith('~/')) { parts = []; rest = p.slice(1); }
+  else if (p.startsWith('/Users/christos')) { parts = []; rest = p.slice(15); }
+  else if (p.startsWith('/')) return null;
+  for (const seg of rest.split('/')) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') { parts.pop(); continue; }
+    parts.push(seg);
+  }
+  let node = HOME;
+  for (const seg of parts) { node = node.type === 'dir' && node.children[seg]; if (!node) return null; }
+  return { node, parts };
+}
+
+const COLOR = { dir: 'c-b', link: 'c-c', img: 'c-m', pdf: 'c-r', paper: 'c-r' };
+const nameHTML = (e, parts) => e.type === 'dir'
+  ? tap(e.name + '/', { path: parts, act: 'cd', cls: 'c-b' })
+  : tap(e.name + (e.kind === 'link' ? '@' : ''), { path: parts, cls: COLOR[e.kind] || '' });
+
+function paperCard(p) {
+  return `<span class="c-w">${esc(p.title)}</span>\n<span class="c-d">${p.venue ? esc(p.venue) + ' · ' : ''}${p.year} · ${esc(p.authors.replace(/<[^>]+>/g, ''))}</span>\n` +
+    (p.links.length ? p.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">[${esc(t)}]</a>`).join(' ') + '\n' : '') +
+    `\n${esc(p.abstract)}`;
+}
+function catFile(f, parts) {
+  if (f.kind === 'text') return print(esc(htmlText(f.html)));
+  if (f.kind === 'paper') return print(paperCard(f.paper));
+  if (f.kind === 'link') return print(`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.url)}</a>`);
+  print(`<span class="c-d">(binary file — try </span>${tap('open', { path: parts })}<span class="c-d"> instead)</span>`);
+}
+function openFile(f, parts) {
+  if (f.kind === 'pdf') { print(`<span class="c-d">opening ${esc(f.name)} in a new tab…</span>`); return openTab(f.src); }
+  if (f.kind === 'link') { print(`<span class="c-d">opening ${esc(f.url)}…</span>`); return openTab(f.url); }
+  if (f.kind === 'img') {
+    const d = print(`<img class="shot" alt="${esc(f.name)}" src="${esc(f.src)}">`);
+    $('img', d).addEventListener('load', scrollEnd);
+    return;
+  }
+  catFile(f, parts);
+}
+
+const asciiPortrait = () => {
+  const A = window.ASCII_PORTRAIT;
+  if (!A) return '';
+  const KEY = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const rows = A.chars.map((line, y) => {
+    let s = '', run = '', cur = null;
+    for (let x = 0; x < line.length; x++) {
+      const c = line[x], col = c === ' ' ? null : A.pal[KEY.indexOf(A.colors[y][x])];
+      if (col !== cur) { s += cur ? `<span style="color:${cur}">${esc(run)}</span>` : esc(run); run = ''; cur = col; }
+      run += c;
+    }
+    return s + (cur ? `<span style="color:${cur}">${esc(run)}</span>` : esc(run));
+  });
+  return `<pre class="ascii" aria-label="ASCII portrait of Christos">${rows.join('\n')}</pre>`;
+};
+function neofetch() {
+  const up = Math.max(1, Math.round((Date.now() - BOOT) / 60000));
+  const info = [
+    `<span class="c-g" style="font-weight:700">christos</span>@<span class="c-g" style="font-weight:700">cambridge</span>`,
+    `<span class="c-d">──────────────────────</span>`,
+    ['OS', 'cemag1 OS 26 (pocket)'], ['Work', `${WORK.now.role} @ ${WORK.now.org}`],
+    ...WORK.past.map(w => ['Prev', `${w.role} @ ${w.org}${w.note ? ` (${w.note})` : ''}`]), ['Host', 'University of Cambridge'], ['Dept', 'Institute for Manufacturing (Engineering)'],
+    ['Lab', 'Computer-aided Manufacturing Group'], ['Role', 'PhD Researcher'], ['Focus', 'Artificial Intelligence'],
+    ['Papers', String(PAPERS.length)], ['Uptime', `${up} min${up > 1 ? 's' : ''}`], '',
+    ['#6dd66d', '#6cb6ff', '#f0cd5f', '#e08cf0', '#5ad1d1', '#ff7a72', '#ececec'].map(c => `<span class="swatch" style="background:${c}"></span>`).join(''),
+  ].map(l => Array.isArray(l) ? `<span class="c-c" style="font-weight:700">${l[0]}</span>: ${esc(l[1])}` : l);
+  print(`<div class="fetch">${asciiPortrait()}<pre class="info">${info.join('\n')}</pre></div>`);
+}
+
+// Easter egg for `nvidia-smi` (not listed in help). 40 columns, so it fits a phone.
+const SMI_NARROW = ["+--------------------------------------+", "| NVIDIA-SMI 470.57     CUDA 11.4      |", "+--------------------------------------+", "| GPU 0  A100-SXM4-40GB     <span class=\"c-y\">89C</span>  P0    |", "| Power  399W / 400W                   |", "| Mem    40536 / 40536 MiB             |", "| Util   <span class=\"c-r\">100%</span>                          |", "+--------------------------------------+", "| PID   PROCESS                    MiB |", "| 1337  <span class=\"c-g\">train_phd_thesis.py</span>      38912 |", "| 2025  silixon_mvp --cto <span class=\"c-d\">(exited)</span>   0 |", "| 4242  <span class=\"c-c\">matta_agent --serve</span>       1536 |", "| 9001  <span class=\"c-r\">reviewer_2 --reject</span>         64 |", "|   42  coffee.exe                  24 |", "+--------------------------------------+"];
+
+const HELP = [
+  ['about', 'who I am'], ['cv', 'my CV (PDF)'], ['papers', 'my publications'], ['contact', 'email and links'],
+  ['ls', 'list files'], ['cd <dir>', 'change directory'], ['cat <file>', 'print a file'],
+  ['open <file>', 'open a file or link'], ['map', 'where I’ve been'], ['neofetch', 'system info'], ['clear', 'clear the screen'],
+  ['desktop', 'desktop version'],
+];
+const CMDS = {
+  help: () => print(HELP.map(([c, d]) => {
+    const name = c.split(' ')[0], pad = ' '.repeat(Math.max(1, 13 - c.length));
+    return '  ' + (c.includes('<') ? `<span class="c-y">${esc(c)}</span>` : tap(c, { run: name, cls: 'c-y' })) + pad + `<span class="c-d">${d}</span>`;
+  }).join('\n') + '\n\n<span class="c-d">tip: tap any underlined name to run it.</span>'),
+  ls: args => {
+    const target = args.find(a => !a.startsWith('-')) ?? '';
+    const r = resolve(target);
+    if (!r) return print(`ls: ${esc(target)}: No such file or directory`);
+    if (r.node.type === 'file') return print(nameHTML(r.node, r.parts));
+    print(Object.values(r.node.children).map(e => nameHTML(e, [...r.parts, e.name])).join('\n'));
+  },
+  cd: args => {
+    const r = resolve(args[0] ?? '~');
+    if (!r) return print(`cd: no such file or directory: ${esc(args[0])}`);
+    if (r.node.type !== 'dir') return print(`cd: not a directory: ${esc(args[0])}`);
+    cwd = r.parts;
+  },
+  pwd: () => print('/Users/christos' + (cwd.length ? '/' + cwd.map(esc).join('/') : '')),
+  cat: args => {
+    if (!args.length) return print('usage: cat &lt;file&gt;');
+    args.forEach(a => {
+      const r = resolve(a);
+      if (!r) return print(`cat: ${esc(a)}: No such file or directory`);
+      if (r.node.type === 'dir') return print(`cat: ${esc(a)}: Is a directory`);
+      catFile(r.node, r.parts);
+    });
+  },
+  open: args => {
+    if (!args.length) return print('usage: open &lt;file&gt;');
+    args.forEach(a => {
+      const r = resolve(a);
+      if (!r) return print(`The file ${esc(a)} does not exist.`);
+      if (r.node.type === 'dir') { cwd = r.parts; return CMDS.ls([]); }
+      openFile(r.node, r.parts);
+    });
+  },
+  about: () => catFile(ABOUT),
+  cv: () => openFile(CV),
+  papers: () => print(PAPERS.map(p => `<span class="c-d">${p.year}</span>  ` +
+    tap(p.title, { path: [...PAPERS_DIR, p.file], cls: 'c-w' })).join('\n\n')),
+  contact: () => print([
+    `<span class="c-c">email</span>     <a href="mailto:${email()}">${email()}</a>`,
+    ...Object.entries(LINKS).map(([k, L]) => `<span class="c-c">${esc(k.padEnd(10))}</span><a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\?.*$/, '').replace(/\/$/, ''))}</a>`),
+  ].join('\n')),
+  email: () => { print('opening Mail…'); location.href = 'mailto:' + email(); },
+  whoami: () => print(`christos — AI scientist at Matta and PhD researcher at Cambridge, working on AI for manufacturing.\n<span class="c-d">try</span> ${tap('about', { run: 'about', cls: 'c-y' })}`),
+  neofetch,
+  desktop: () => { print('<span class="c-d">switching to the desktop version…</span>'); location.href = DESKTOP_URL; },
+  date: () => print(new Date().toString()),
+  echo: args => print(esc(args.join(' '))),
+  history: () => print(hist.map((h, i) => `${String(i + 1).padStart(4)}  ${esc(h)}`).join('\n')),
+  clear: () => [...out.querySelectorAll('.line:not(.in)')].forEach(l => l.remove()),
+  exit: () => print(`there's nowhere to go — try ${tap('desktop', { run: 'desktop', cls: 'c-y' })}`),
+  sudo: () => print('Password:\nSorry, try again. <span class="c-d">(nice try)</span>'),
+  rm: () => print('rm: permission denied — this phone is read-only 🙂'),
+  'nvidia-smi': () => print(`<pre class="smi">${SMI_NARROW.join('\n')}</pre><span class="c-d">the GPU is fully booked until the viva. 🙂</span>`),
+  map: () => {
+    const line = print('<span class="c-d">loading map…</span>');
+    loadWorld().then(W => {
+      line.innerHTML = `<pre class="wmap">${asciiWorld(W, 46)}</pre>` + (VISITED.length
+        ? `<span class="c-r">█</span> ${VISITED.length} countries:\n` + VISITED.map(([n, c, r]) => `${flagEmoji(c)} ${esc(n)}${HOME_COUNTRIES.includes(n) ? ' 🏠' : ''}${r?.length ? `\n   <span class="c-d">${r.map(esc).join(', ')}</span>` : ''}`).join('\n')
+        : '<span class="c-d">no countries added yet</span>');
+    }, () => { line.textContent = 'map: could not load the map'; });
+  },
+  maps: () => CMDS.map(),
+  vim: () => print(`you are now trapped in vim. just kidding. try ${tap('about', { run: 'about', cls: 'c-y' })}.`),
+};
+CMDS.ll = CMDS.ls; CMDS.man = CMDS.help; CMDS.links = CMDS.contact; CMDS.fastfetch = neofetch; CMDS.nano = CMDS.emacs = CMDS.vim;
+
+function run(line) {
+  const start = print(promptHTML() + esc(line));
+  const t = tokenize(line.trim());
+  if (t.length) {
+    hist.push(line); hi = hist.length;
+    const [cmd, ...args] = t;
+    (CMDS[cmd] || (() => print(`zsh: command not found: ${esc(cmd)}  <span class="c-d">(try</span> ${tap('help', { run: 'help', cls: 'c-y' })}<span class="c-d">)</span>`)))(args);
+  }
+  refresh();
+  // Long output (an abstract, the bio) is shown from its start; short output just scrolls to the prompt.
+  const y = el => el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+  const top = y(start) - 6, end = y(form) + form.offsetHeight + 18;
+  if (start.isConnected && end - top > scroller.clientHeight) scroller.scrollTop = top; else scrollEnd();
+}
+
+/* typing */
+form.addEventListener('submit', e => { e.preventDefault(); const v = input.value; input.value = ''; run(v); });
+input.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) input.value = hist[--hi]; }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(hist.length, hi + 1); input.value = hist[hi] ?? ''; }
+});
+
+/* tapping: words in the output and the chips run commands without opening the keyboard */
+out.addEventListener('click', e => {
+  const b = e.target.closest('.tap');
+  if (!b) return;
+  if (b.dataset.run) return run(b.dataset.run);
+  run(`${b.dataset.act} ${quote(relPath(b.dataset.path.split('/')))}`);
+  if (b.dataset.act === 'cd') run('ls');
+});
+const chips = $('#chips');
+chips.innerHTML = CHIPS.map(([c, k]) => `<button type="button" data-run="${c}" style="--k:${k}">${c}</button>`).join('');
+chips.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });   // keep the keyboard as it is
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) run(b.dataset.run); });
+
+$('#desk').href = DESKTOP_URL;
+
+/* keep the input above the on-screen keyboard (iOS doesn't shrink the layout viewport) */
+const app = $('#app'), vv = window.visualViewport;
+if (vv) {
+  const fit = () => {
+    app.style.height = vv.height + 'px';
+    app.style.top = vv.offsetTop + 'px';
+    if (document.activeElement === input) scrollEnd();
+  };
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
+}
+input.addEventListener('focus', () => setTimeout(scrollEnd, 300));
+
+/* boot */
+const d = new Date(BOOT);
+print(`<span class="c-d">Last login: ${d.toDateString()} ${d.toTimeString().slice(0, 8)} on ttys000</span>`);
+neofetch();
+print(`Tap a command below, or type ${tap('help', { run: 'help', cls: 'c-y' })}.`);
+print('');
+refresh();
+</script>
+</body>
+</html>

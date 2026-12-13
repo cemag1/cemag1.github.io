@@ -1,0 +1,1 @@
+window.MY_WALLPAPERS=[];

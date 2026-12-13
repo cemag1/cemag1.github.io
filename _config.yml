@@ -1,0 +1,8 @@
+# GitHub Pages builds the site with Jekyll. Nothing here uses Jekyll features: every page
+# and asset is copied as-is. This file only keeps the build tooling out of the published site.
+exclude:
+  - app/          # source for the menu bar and dock (built into assets/app/ by `npm run build:island`)
+  - scripts/      # build scripts for the map, wallpapers and images
+  - my_images/    # original photos (also gitignored)
+  - node_modules/
+  - README.md

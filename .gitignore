@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Claude Code local config
+.claude/
+
+# Node (the app/ build tooling)
+node_modules/
+
+# your original photos (with location data); only the processed copies in assets/ are published
+my_images/
