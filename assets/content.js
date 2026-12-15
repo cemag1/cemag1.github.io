@@ -150,7 +150,7 @@ const VISITED = [
   ['Portugal', 'PT'],
   ['Spain', 'ES'],
   ['United Kingdom', 'GB'],
-  ['United States', 'US', ['California', 'Massachusetts', 'New Jersey', 'Pennsylvania', 'Tennessee', 'Texas']],
+  ['United States', 'US', ['California', 'Illinois', 'Massachusetts', 'New Jersey', 'Pennsylvania', 'Tennessee', 'Texas']],
 ];
 // Places called home: marked with a house in Maps and in the terminal's `map` list.
 const HOME_COUNTRIES = ['Cyprus', 'United Kingdom'];
