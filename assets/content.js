@@ -122,12 +122,7 @@ const WORK = {
   now: { org: 'Matta', role: 'AI Scientist', url: 'https://matta.ai' },
   past: [
     {
-      id: 'silixon', org: 'siliXon', role: 'Co-founder & CTO', years: 'Feb 2025 – Apr 2026', note: 'exited', file: 'siliXon.txt',
-      html: `
-  <h2>siliXon</h2>
-  <div class="meta">Co-founder &amp; CTO · Feb 2025 – Apr 2026 · exited</div>
-  <p>I co-founded siliXon and led its technology as CTO from February 2025 to April 2026.
-  I took the company from zero to one and prepared it for an incoming $1.5M investment.</p>`,
+      id: 'silixon', org: 'siliXon', role: 'Co-founder & CTO', years: 'Feb 2025 – Apr 2026', note: 'exited',
     },
   ],
 };
